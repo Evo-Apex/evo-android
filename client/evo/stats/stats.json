@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "我的数据",
+  "navigationBarBackgroundColor": "#0a0c10",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#0a0c10",
+  "backgroundTextStyle": "light",
+  "enablePullDownRefresh": true
+}

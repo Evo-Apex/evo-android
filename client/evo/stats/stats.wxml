@@ -1,0 +1,119 @@
+<!-- 首页「我的数据」点开的那一块（六维图 / 上分队友 / 传奇组合 / 最常用武器）。字段由 evo/utils/view.js 的 mineDetail() 拼好 -->
+<view class="wrap theme-{{theme}}" data-lang="{{lang}}">
+  <view wx:if="{{state === 'loading'}}" class="panel evo-skel"></view>
+
+  <view wx:elif="{{state === 'error'}}" class="msg msg-err">
+    <text class="msg-title">{{T.evoLoadFail}}</text>
+    <text class="msg-body">{{error}}</text>
+  </view>
+
+  <view wx:elif="{{state === 'unbound'}}" class="panel">
+    <text class="evo-t">{{T.evoUnboundTitle}}</text>
+    <text class="evo-dim">{{T.evoUnboundBody}}</text>
+    <view class="evo-cta" hover-class="evo-pressed" bindtap="onBind">{{T.evoGoBind}}</view>
+  </view>
+
+  <block wx:else>
+    <!-- 范围：本赛季（默认，同首页卡片）/ 近 30 局 / 全部 -->
+    <view class="tabs ms-ranges">
+      <view class="tab {{range === 'season' ? 'tab-on' : ''}}" data-range="season" bindtap="onRange">{{T.mineRangeSeason}}</view>
+      <view class="tab {{range === '30' ? 'tab-on' : ''}}" data-range="30" bindtap="onRange">{{T.evoRange30}}</view>
+      <view class="tab {{range === 'all' ? 'tab-on' : ''}}" data-range="all" bindtap="onRange">{{T.evoRangeAll}}</view>
+    </view>
+    <text class="ms-hint">{{v.hint}}</text>
+
+    <view wx:if="{{v.empty}}" class="panel"><text class="evo-dim">{{v.empty}}</text></view>
+
+    <!-- 六维图：大图 + 数字表（你 / 平均 / 前 5%），同 Evo 窗口数据页 -->
+    <block wx:elif="{{v.part === 'radar'}}">
+      <view class="panel">
+        <text class="ms-k">{{v.radar.compareLine}}</text>
+        <canvas type="2d" id="mine-radar-big" class="ms-radar" aria-label="{{v.radar.aria}}"></canvas>
+        <view class="mine-keys">
+          <view class="mine-key"><view class="mine-sw"></view><text>{{T.mineYou}}</text></view>
+          <view wx:if="{{v.radar.chart.avg}}" class="mine-key"><view class="mine-sw mine-sw-avg"></view><text>{{v.radar.avgLabel}}</text></view>
+        </view>
+      </view>
+      <view class="panel ms-table">
+        <view class="ms-tr ms-th">
+          <text class="ms-c1"></text>
+          <text class="ms-c">{{T.mineYou}}</text>
+          <text class="ms-c">{{T.mineAvgCol}}</text>
+          <text class="ms-c">{{T.mineTopCol}}</text>
+        </view>
+        <view wx:for="{{v.radar.axes}}" wx:key="key" class="ms-tr {{index === v.radar.axes.length - 1 ? 'ms-tr-last' : ''}}">
+          <text class="ms-c1">{{item.full}}</text>
+          <text class="ms-c ms-you">{{item.you}}</text>
+          <text class="ms-c">{{item.avg}}</text>
+          <text class="ms-c">{{item.top}}</text>
+        </view>
+      </view>
+      <view class="note">{{T.mineRadarNote}}</view>
+    </block>
+
+    <!-- 上分队友：一起打过 2 局以上的都列，名次、RP 都是你自己的 -->
+    <block wx:elif="{{v.part === 'mates'}}">
+      <view class="panel ms-list">
+        <view wx:for="{{v.rows}}" wx:key="key" class="ms-row {{index === v.rows.length - 1 ? 'ms-row-last' : ''}}">
+          <view class="evo-grow">
+            <text class="mine-name {{item.noName ? 'evo-muted' : ''}}">{{item.name}}</text>
+            <text class="mine-meta">{{item.meta}}</text>
+            <text class="mine-meta">{{item.nums}}</text>
+            <text wx:if="{{item.last}}" class="mine-meta">{{item.last}}</text>
+          </view>
+          <view class="mine-mate-r">
+            <canvas wx:if="{{item.spark}}" type="2d" id="mine-spark-{{index}}" class="ms-spark"></canvas>
+            <text class="mine-rp evo-rp-{{item.rpCls}}">{{item.rp}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="note">{{v.foot}}</view>
+      <view class="note">{{T.mineRpNote}}</view>
+    </block>
+
+    <!-- 传奇组合：第一行是所有组合合在一起（参照） -->
+    <block wx:elif="{{v.part === 'combos'}}">
+      <view class="panel ms-list">
+        <view class="ms-row ms-ref">
+          <view class="evo-grow">
+            <text class="mine-name">{{v.ref.title}}</text>
+            <text class="mine-meta">{{v.ref.line}}</text>
+          </view>
+        </view>
+        <view wx:for="{{v.rows}}" wx:key="key" class="ms-row {{index === v.rows.length - 1 ? 'ms-row-last' : ''}}">
+          <view class="mine-faces ms-faces">
+            <block wx:for="{{item.faces}}" wx:for-item="f" wx:for-index="fi" wx:key="key">
+              <image wx:if="{{f.icon}}" class="mine-face {{fi ? 'mine-over' : ''}}" src="{{f.icon}}" mode="aspectFill"></image>
+              <text wx:else class="mine-face mine-face-t {{fi ? 'mine-over' : ''}}">{{f.letter}}</text>
+            </block>
+          </view>
+          <view class="evo-grow">
+            <text class="mine-name">{{item.names}}</text>
+            <text class="mine-meta">{{item.line}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="note">{{v.foot}}</view>
+    </block>
+
+    <!-- 最常用武器：第一行合计；每把拿在手上多久、占多少、拿过几局 -->
+    <block wx:else>
+      <view class="panel ms-list">
+        <view class="ms-row ms-ref">
+          <view class="evo-grow">
+            <text class="mine-name">{{v.ref.title}}</text>
+            <text class="mine-meta">{{v.ref.line}}</text>
+          </view>
+        </view>
+        <view wx:for="{{v.rows}}" wx:key="key" class="ms-wp {{index === v.rows.length - 1 ? 'ms-row-last' : ''}}">
+          <view class="mine-wp-line">
+            <text class="mine-name evo-grow">{{item.name}}</text>
+            <text class="mine-strong">{{item.share}}</text>
+          </view>
+          <view class="mine-bar"><view class="mine-bar-in" style="width: {{item.bar}}%;"></view></view>
+          <text class="mine-meta ms-wp-meta">{{item.time}} · {{item.games}}</text>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>

@@ -1,0 +1,13 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "战绩",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "backgroundColor": "#f4f5f7",
+  "usingComponents": {
+    "evo-overview": "/evo/components/overview/index"
+  },
+  "componentPlaceholder": {
+    "evo-overview": "view"
+  }
+}

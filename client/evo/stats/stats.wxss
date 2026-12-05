@@ -1,0 +1,30 @@
+/* 「我的数据」点开的页面。和首页卡片共用的在 evo/mine.wxss，Evo 几页共用的在 evo/evo.wxss */
+@import "../evo.wxss";
+@import "../mine.wxss";
+
+.ms-ranges { margin-bottom: var(--sp-2); }
+.ms-hint { display: block; margin-bottom: var(--sp-4); font-size: var(--fs-min); color: var(--ink3); }
+.ms-k { display: block; font-size: var(--fs-sub); color: var(--ink2); }
+
+/* 六维图大图：顶点的字 13px，画布按卡片宽度 */
+.ms-radar { display: block; width: 100%; height: 480rpx; margin-top: var(--sp-3); }
+
+/* 数字表：第一列项目名，后三列右对齐、等宽数字 */
+.ms-table { padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+.ms-tr { display: flex; align-items: center; min-height: 72rpx; border-bottom: 1rpx solid var(--track); }
+.ms-tr-last { border-bottom: none; }
+.ms-th { min-height: 56rpx; }
+.ms-th .ms-c { font-size: var(--fs-min); color: var(--ink3); font-weight: var(--fw-body); }
+.ms-c1 { flex: 1; min-width: 0; font-size: var(--fs-sub); color: var(--ink2); }
+.ms-c { flex: none; width: 124rpx; text-align: right; font-size: var(--fs-sub); color: var(--ink); font-variant-numeric: tabular-nums; }
+.ms-you { font-weight: var(--fw-bold); color: var(--accent-ink); }
+
+/* 列表：每行之间一条细线 */
+.ms-list { padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
+.ms-row { display: flex; align-items: center; min-height: 96rpx; padding: var(--sp-3) 0; border-bottom: 1rpx solid var(--track); }
+.ms-row-last { border-bottom: none; }
+.ms-ref .mine-name { color: var(--ink2); }
+.ms-spark { display: block; width: 144rpx; height: 44rpx; margin-bottom: var(--sp-1); }
+.ms-faces { flex: none; margin-right: var(--sp-4); }
+.ms-wp { padding: var(--sp-4) 0; border-bottom: 1rpx solid var(--track); }
+.ms-wp-meta { margin-top: var(--sp-2); }

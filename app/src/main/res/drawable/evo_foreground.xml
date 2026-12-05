@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Evo/assets/icon/evo.svg, with the background supplied by the adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1152" android:viewportHeight="1152">
+    <group android:translateX="64" android:translateY="64">
+        <path android:fillColor="#E8ECF1"
+            android:pathData="M256,240L384,240L384,456L664,456L600,568L384,568L384,672L568,672L504,784L256,784Z" />
+        <path android:fillColor="#3B9EFF"
+            android:pathData="M384,240L768,240L704,352L384,352Z" />
+    </group>
+</vector>

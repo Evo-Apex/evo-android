@@ -1,0 +1,72 @@
+<!-- 首页「我的数据」：两列卡片，点哪张都进 evo/stats 看完整的那一块。字段由 evo/utils/view.js 的 mineView() 拼好；
+     v 为 null 时整块不显示。单出来的最后一张占满一行（wide） -->
+<view wx:if="{{v}}" class="evo">
+  <view class="hsec">
+    <text class="hsec-t">{{T.mineTitle}}</text>
+    <text class="hsec-hint">{{v.hint}}</text>
+  </view>
+
+  <view class="mine-grid">
+    <view wx:for="{{v.cards}}" wx:key="kind" class="hcard mine-card {{item.wide ? 'mine-wide' : ''}} {{item.left ? 'mine-left' : ''}}"
+          hover-class="hpressed" data-part="{{item.kind}}" bindtap="onOpen" aria-role="button" aria-label="{{item.aria}}">
+      <view class="mine-head">
+        <text class="mine-k">{{item.title}}</text>
+        <text class="mine-more">{{item.more}} ›</text>
+      </view>
+
+      <!-- 六维图：红线是你，虚线是同分段玩家的平均，外圈是前 5% 的水平（数字在点开的页面） -->
+      <block wx:if="{{item.kind === 'radar'}}">
+        <view wx:if="{{item.wait}}" class="mine-radar-wait"></view>
+        <block wx:else>
+          <canvas type="2d" id="mine-radar" class="mine-radar" aria-label="{{item.radar.aria}}" data-part="radar" bindtap="onOpen"></canvas>
+          <view class="mine-keys">
+            <view class="mine-key"><view class="mine-sw"></view><text>{{T.mineYou}}</text></view>
+            <view wx:if="{{item.radar.chart.avg}}" class="mine-key"><view class="mine-sw mine-sw-avg"></view><text>{{item.radar.avgLabel}}</text></view>
+          </view>
+        </block>
+      </block>
+
+      <!-- 上分队友：一起打得最多的 3 个人，一起几局、场均名次（自己的），一起打的排位局累计 RP 和小曲线 -->
+      <block wx:elif="{{item.kind === 'mates'}}">
+        <!-- 两行：名字 + 小曲线；局数和场均名次 + 累计 RP（第二行占满卡片宽度，英文也放得下） -->
+        <view wx:for="{{item.rows}}" wx:for-item="m" wx:key="key" class="mine-mate">
+          <view class="mine-line">
+            <text class="mine-name evo-grow {{m.noName ? 'evo-muted' : ''}}">{{m.name}}</text>
+            <canvas wx:if="{{m.spark}}" type="2d" id="mine-spark-{{index}}" class="mine-spark mine-spark-card" data-part="mates" bindtap="onOpen"></canvas>
+          </view>
+          <view class="mine-line">
+            <text class="mine-meta evo-grow">{{m.short}}</text>
+            <text class="mine-rp mine-rp-card evo-rp-{{m.rpCls}}">{{m.rp}}</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 传奇组合：全队三个头像、场均名次、局数 -->
+      <block wx:elif="{{item.kind === 'combos'}}">
+        <view wx:for="{{item.rows}}" wx:for-item="c" wx:key="key" class="mine-row" aria-label="{{c.names}}">
+          <view class="mine-faces evo-grow">
+            <block wx:for="{{c.faces}}" wx:for-item="f" wx:for-index="fi" wx:key="key">
+              <image wx:if="{{f.icon}}" class="mine-face {{fi ? 'mine-over' : ''}}" src="{{f.icon}}" mode="aspectFill"></image>
+              <text wx:else class="mine-face mine-face-t {{fi ? 'mine-over' : ''}}">{{f.letter}}</text>
+            </block>
+          </view>
+          <view class="mine-combo-r">
+            <text class="mine-strong">{{c.place}}</text>
+            <text class="mine-meta">{{c.games}}</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 最常用武器：占自己拿武器时间的多少，横条和拿得最久的那把比 -->
+      <block wx:else>
+        <view wx:for="{{item.rows}}" wx:for-item="w" wx:key="key" class="mine-wp">
+          <view class="mine-wp-line">
+            <text class="mine-name evo-grow">{{w.name}}</text>
+            <text class="mine-strong">{{w.share}}</text>
+          </view>
+          <view class="mine-bar"><view class="mine-bar-in" style="width: {{w.bar}}%;"></view></view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>
