@@ -1,0 +1,36 @@
+/* 「我的数据」（2026-11-15）首页卡片（evo/components/mystats）和点开的页面（evo/stats）共用的样式。
+   颜色只用令牌，字号不小于 --fs-min（24rpx）。画布（六维图、小曲线）里的颜色在 evo/utils/view.js 的 CHART_COLORS */
+
+.mine-name { display: block; font-size: var(--fs-sub); font-weight: var(--fw-bold); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mine-meta { display: block; font-size: var(--fs-min); color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mine-strong { font-size: var(--fs-sub); font-weight: var(--fw-bold); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* 六维图的图例：红色实线 = 你，蓝色虚线 = 平均（线型也不一样，不只靠颜色） */
+.mine-keys { display: flex; flex-wrap: wrap; justify-content: center; margin-top: var(--sp-2); }
+.mine-key { display: flex; align-items: center; margin: 0 var(--sp-3); font-size: var(--fs-min); color: var(--ink2); }
+.mine-sw { flex: none; width: 24rpx; height: 0; margin-right: var(--sp-2); border-top: 4rpx solid var(--accent-ink); }
+.mine-sw-avg { border-top: 4rpx dashed var(--prog); }
+
+/* 上分队友：右边一列是小曲线和累计 RP */
+.mine-mate-r { flex: none; display: flex; flex-direction: column; align-items: flex-end; margin-left: var(--sp-3); }
+.mine-spark { display: block; width: 96rpx; height: 32rpx; }
+.mine-rp { font-size: var(--fs-sub); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+
+/* 传奇组合：三个头像叠在一起 */
+.mine-faces { display: flex; align-items: center; }
+.mine-face {
+  flex: none;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: var(--r-full);
+  background: var(--raised);
+  border: 3rpx solid var(--card);
+}
+.mine-face-t { line-height: 52rpx; text-align: center; font-size: var(--fs-min); font-weight: var(--fw-bold); color: var(--ink); }
+.mine-over { margin-left: -14rpx; }
+
+/* 最常用武器：名字 + 占比，下面一条横条（和拿得最久的那把比） */
+.mine-wp-line { display: flex; align-items: center; }
+.mine-wp-line .mine-strong { flex: none; margin-left: var(--sp-2); }
+.mine-bar { height: 8rpx; margin-top: var(--sp-2); border-radius: var(--r-full); background: var(--track); overflow: hidden; }
+.mine-bar-in { height: 100%; border-radius: var(--r-full); background: var(--prog); }

@@ -1,0 +1,132 @@
+(() => {
+  let busy = false;
+  let updateStatus;
+  const words = () => window.paiquanRequire("utils/i18n.js").getLang() === "en" ? {
+    page: "Me", title: "Match records", action: "Import CSV", scan: "Scan to import",
+    help: "Open Settings → Send to phone in Evo on your computer.",
+    receiving: "Receiving records from Evo…",
+    code: "Scan the transfer code in Evo on your computer.",
+    expired: "Generate a new QR code in Evo and scan it again.",
+    network: "Could not reach Evo. Check that both devices are on the same network and generate a new code.",
+    camera: "Could not open the camera. You can also import a CSV file.",
+    reading: "Importing records…", invalid: "Choose a valid Evo CSV export.",
+    empty: "This CSV contains no matches.", large: "Choose a CSV under 16 MB.",
+    failed: "Could not read or save the file. Try selecting it again.",
+    total: (n) => n + " imported matches",
+    done: ({ added, existing, skipped }) =>
+      added + " added · " + existing + " existing" + (skipped ? " · " + skipped + " invalid" : ""),
+  } : {
+    page: "我的", title: "战绩记录", action: "导入 CSV", scan: "扫码导入",
+    help: "在电脑版 Evo 打开「设置 → 传到手机」。",
+    receiving: "正在从电脑接收战绩…",
+    code: "请扫描电脑版 Evo 的战绩传输二维码。",
+    expired: "请在电脑上重新生成二维码，再扫一次。",
+    network: "连不上电脑。请确认两台设备连到同一个路由器，再重新生成二维码。",
+    camera: "无法打开相机，也可以选择 CSV 文件导入。",
+    reading: "正在导入战绩…", invalid: "请选择电脑版 Evo 导出的有效 CSV。",
+    empty: "这份 CSV 没有对局记录。", large: "请选择 16 MB 以内的 CSV。",
+    failed: "读取或保存失败，请重新选择文件。",
+    total: (n) => "已导入 " + n + " 局战绩",
+    done: ({ added, existing, skipped }) =>
+      "新增 " + added + " 局 · 已有 " + existing + " 局" + (skipped ? " · 跳过 " + skipped + " 行" : ""),
+  };
+
+  window.chooseEvoImport = () => {
+    if (busy) return;
+    if (!window.PaiquanAndroid?.chooseRecordFile) {
+      window.wx.showToast({ title: words().failed });
+      return;
+    }
+    busy = true;
+    window.PaiquanAndroid.chooseRecordFile();
+  };
+
+  window.onEvoImport = async (status) => {
+    if (status === "receiving") {
+      busy = true;
+      updateStatus?.(words().receiving);
+      window.wx.showLoading({ title: words().receiving });
+      return;
+    }
+    try {
+      if (status === "cancel") return;
+      if (status !== "ready") throw new Error(status);
+      updateStatus?.(words().reading);
+      window.wx.showLoading({ title: words().reading });
+      const counts = await window.evoRecords.importFile();
+      sessionStorage.setItem("evo-import-result", words().done(counts));
+      location.hash = "import";
+      location.reload();
+    } catch (error) {
+      const copy = words();
+      const messages = {
+        invalid_csv: copy.invalid, empty_csv: copy.empty, too_large: copy.large,
+        invalid_code: copy.code, expired: copy.expired, network: copy.network, camera_error: copy.camera,
+      };
+      const message = messages[error.message] || copy.failed;
+      updateStatus?.(message);
+      window.wx.showToast({ title: message });
+    } finally {
+      busy = false;
+    }
+  };
+
+  window.showEvoImport = (page, root) => {
+    const previous = document.getElementById("paiquan-link");
+    const parent = root.querySelector(".me-wrap");
+    if (page.route !== "pages/me/me" || !parent) { previous?.remove(); return; }
+    if (previous?.dataset.lang === page.data.lang) {
+      if (parent.firstChild !== previous) parent.prepend(previous);
+      return;
+    }
+    previous?.remove();
+    const copy = words();
+    const panel = document.createElement("header");
+    panel.id = "paiquan-link";
+    panel.className = "paiquan-profile";
+    panel.dataset.lang = page.data.lang;
+    const title = document.createElement("h1");
+    title.textContent = copy.page;
+    const card = document.createElement("section");
+    card.className = "paiquan-link";
+    const icon = document.createElement("img");
+    icon.src = "/mini/evo/assets/link-pc.svg";
+    icon.alt = "";
+    icon.className = "paiquan-link-icon";
+    const heading = document.createElement("h2");
+    heading.className = "paiquan-link-title";
+    heading.textContent = copy.title;
+    const status = document.createElement("p");
+    status.className = "paiquan-link-detail";
+    status.setAttribute("role", "status");
+    status.textContent = copy.help;
+    updateStatus = (message) => { if (status.isConnected) status.textContent = message; };
+    const actions = document.createElement("div");
+    actions.className = "paiquan-link-actions";
+    const scan = document.createElement("button");
+    scan.type = "button";
+    scan.className = "paiquan-link-button paiquan-link-primary";
+    scan.textContent = copy.scan;
+    scan.onclick = () => {
+      if (busy) return;
+      if (!window.PaiquanAndroid?.scanRecordCode) {
+        window.onEvoImport("camera_error");
+        return;
+      }
+      busy = true;
+      window.PaiquanAndroid.scanRecordCode(page.data.lang === "en");
+    };
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "paiquan-link-button";
+    button.textContent = copy.action;
+    button.onclick = window.chooseEvoImport;
+    actions.append(scan, button);
+    card.append(icon, heading, status, actions);
+    panel.append(title, card);
+    parent.prepend(panel);
+    window.evoRecords.rows().then((matches) => {
+      if (matches.length && status.isConnected && !busy) status.textContent = copy.total(matches.length);
+    }).catch(() => { if (status.isConnected) status.textContent = copy.failed; });
+  };
+})();

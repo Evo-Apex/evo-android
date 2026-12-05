@@ -1,0 +1,101 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/maps/maps",
+    "pages/predator/predator",
+    "pages/matches/matches",
+    "pages/watch/watch",
+    "pages/games/games",
+    "pages/me/me"
+  ],
+  "subpackages": [
+    {
+      "root": "evo",
+      "name": "evo",
+      "pages": [
+        "matches/matches",
+        "match/match",
+        "bind/bind",
+        "accounts/accounts",
+        "about/about",
+        "group/group",
+        "stats/stats"
+      ]
+    },
+    {
+      "root": "pro",
+      "name": "pro",
+      "pages": [
+        "player/player",
+        "team/team",
+        "event/event",
+        "sources/sources"
+      ]
+    },
+    {
+      "root": "games",
+      "name": "games",
+      "pages": [
+        "ringguessr/ringguessr",
+        "ringpick/ringpick",
+        "wheel/wheel"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/games/games": {
+      "network": "all",
+      "packages": ["games"]
+    }
+  },
+  "window": {
+    "navigationBarTitleText": "EVO",
+    "navigationBarBackgroundColor": "#f5f6f8",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f6f8",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#5f6a79",
+    "selectedColor": "#c62828",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "assets/tab-home.png",
+        "selectedIconPath": "assets/tab-home-on.png"
+      },
+      {
+        "pagePath": "pages/predator/predator",
+        "text": "战绩",
+        "iconPath": "assets/tab-stats.png",
+        "selectedIconPath": "assets/tab-stats-on.png"
+      },
+      {
+        "pagePath": "pages/matches/matches",
+        "text": "比赛",
+        "iconPath": "assets/tab-matches.png",
+        "selectedIconPath": "assets/tab-matches-on.png"
+      },
+      {
+        "pagePath": "pages/games/games",
+        "text": "小游戏",
+        "iconPath": "assets/tab-games.png",
+        "selectedIconPath": "assets/tab-games-on.png"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的",
+        "iconPath": "assets/tab-me.png",
+        "selectedIconPath": "assets/tab-me-on.png"
+      }
+    ]
+  },
+  "cloud": true,
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "darkmode": true,
+  "lazyCodeLoading": "requiredComponents"
+}

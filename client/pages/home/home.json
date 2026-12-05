@@ -1,0 +1,17 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "EVO",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "light",
+  "backgroundColor": "#0a0c10",
+  "usingComponents": {
+    "evo-home": "/evo/components/home/index",
+    "evo-mystats": "/evo/components/mystats/index",
+    "evo-crowd": "/evo/components/crowd/index"
+  },
+  "componentPlaceholder": {
+    "evo-home": "view",
+    "evo-mystats": "view",
+    "evo-crowd": "view"
+  }
+}

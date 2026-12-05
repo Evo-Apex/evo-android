@@ -1,0 +1,59 @@
+<!-- 「我的」（2026-11-08 照 August 的设计稿改版）：没有标题栏，内容从胶囊按钮下面开始。
+     上半部分（游戏 ID、三格统计、电脑上的 Evo）是分包 evo 的组件；下面的设置列表在这里。 -->
+<view class="wrap theme-{{theme}} me-wrap" data-lang="{{lang}}" style="padding-top: {{navTop + navH}}px;">
+  <!-- 状态栏 + 胶囊按钮那一行：固定一条和页面同色的底，往下滚时内容不会钻到胶囊底下（这一页没有标题） -->
+  <view class="me-topbar" style="height: {{navTop + navH}}px;"></view>
+  <!-- Evo 的那一块（分包 evo 里的组件，异步加载；加载前先占一个空 view） -->
+
+  <!-- 设置：一行 ≥ 88rpx，右边是现在的值 + ›；点了弹出选项 -->
+  <view class="me-group">
+    <view class="me-row" hover-class="me-pressed" bindtap="onShareSetting">
+      <text class="me-row-t">{{T.meShare}}</text>
+      <text class="me-row-v">{{shareText}}</text>
+      <text class="me-chev">›</text>
+    </view>
+  </view>
+
+  <view class="me-group">
+    <view class="me-row" hover-class="me-pressed" bindtap="onAppearance">
+      <text class="me-row-t">{{T.meTheme}}</text>
+      <text class="me-row-v">{{themeText}}</text>
+      <text class="me-chev">›</text>
+    </view>
+    <view class="me-row" hover-class="me-pressed" bindtap="onLanguage">
+      <text class="me-row-t">{{T.meLang}}</text>
+      <text class="me-row-v">{{langText}}</text>
+      <text class="me-chev">›</text>
+    </view>
+  </view>
+
+  <view class="me-group">
+    <view class="me-row" hover-class="me-pressed" bindtap="onPrivacy">
+      <text class="me-row-t">{{T.mePrivacy}}</text>
+      <text class="me-chev">›</text>
+    </view>
+  </view>
+
+  <view class="me-group">
+    <!-- 玩家群是 QQ 群：右边先写明，免得点进去才发现 -->
+    <view class="me-row" hover-class="me-pressed" bindtap="onGroup">
+      <text class="me-row-t">{{T.meGroup}}</text>
+      <text class="me-row-v">{{T.meGroupValue}}</text>
+      <text class="me-chev">›</text>
+    </view>
+    <view class="me-row" hover-class="me-pressed" bindtap="onAboutEvo">
+      <view class="me-row-main">
+        <text class="me-row-t">{{T.meAboutEvo}}</text>
+        <text class="me-row-s">{{T.meAboutEvoSub}}</text>
+      </view>
+      <text class="me-chev">›</text>
+    </view>
+    <!-- 版本号只在正式版、体验版里有（开发版是空的，就不出这一行） -->
+    <view wx:if="{{version}}" class="me-row">
+      <text class="me-row-t">{{T.meVersion}}</text>
+      <text class="me-row-v me-row-v-end">{{version}}</text>
+    </view>
+  </view>
+
+  <text class="me-foot">{{T.meDisclaimer}}</text>
+</view>

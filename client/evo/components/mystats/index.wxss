@@ -1,0 +1,31 @@
+/* 首页「我的数据」。区块标题、卡片、按下去的样子用首页的 pages/home/home.wxss（apply-shared）；
+   和点开的页面共用的在 evo/mine.wxss */
+@import "../../evo.wxss";
+@import "../../mine.wxss";
+
+/* 两列：左边那张右边留 16rpx，单出来的最后一张占满一行；同一行的两张一样高（flex 默认拉伸） */
+.mine-grid { display: flex; flex-wrap: wrap; }
+.mine-card { width: calc(50% - 8rpx); margin-top: var(--sp-4); min-width: 0; }
+.mine-left { margin-right: var(--sp-4); }
+.mine-wide { width: 100%; }
+
+.mine-head { display: flex; align-items: center; justify-content: space-between; }
+.mine-k { flex: 1; min-width: 0; font-size: var(--fs-sub); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mine-more { flex: none; margin-left: var(--sp-2); font-size: var(--fs-min); color: var(--ink3); }
+
+/* 每张卡片里的一行（卡片里只有 3 行，行之间不画线） */
+.mine-row { display: flex; align-items: center; margin-top: var(--sp-4); }
+
+/* 六维图：画布比卡片内容区宽一点（借用左右的内边距），顶点外面的字才放得下 */
+.mine-radar { display: block; width: calc(100% + 32rpx); height: 248rpx; margin: var(--sp-3) -16rpx 0; }
+.mine-radar-wait { height: 248rpx; margin-top: var(--sp-3); border-radius: var(--r-lg); background: var(--raised); opacity: 0.5; }
+
+/* 上分队友（首页卡片）：两行，第二行占满宽度 */
+.mine-mate { margin-top: var(--sp-4); }
+.mine-line { display: flex; align-items: center; }
+.mine-spark-card { flex: none; margin-left: var(--sp-2); }
+.mine-rp-card { flex: none; margin-left: var(--sp-2); }
+
+.mine-combo-r { flex: none; display: flex; flex-direction: column; align-items: flex-end; margin-left: var(--sp-3); line-height: 1.35; }
+
+.mine-wp { margin-top: var(--sp-4); }
