@@ -22,8 +22,6 @@
     return success({ modes: core.normalizeRotation(modes).filter((mode) => Object.hasOwn(modes, mode.def.id)), unknownKeys: [] });
   }
 
-  window.fetchEvoEsports = () => request("esports", 60_000);
-
   function predator(data) {
     const pc = data.pc;
     if (!pc?.val) return missing();

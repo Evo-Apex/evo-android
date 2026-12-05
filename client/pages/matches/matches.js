@@ -48,10 +48,6 @@ Page({
     this.setData({ panelOpen: !this.data.panelOpen });
   },
 
-  onWatch: function () {
-    wx.navigateTo({ url: "/pages/watch/watch" });
-  },
-
   onTheme: function (e) {
     var t = theme.setTheme(e.currentTarget.dataset.t);
     if (t !== this.data.theme) this.setData({ theme: t });

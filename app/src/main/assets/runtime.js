@@ -258,7 +258,7 @@
       if (name === "style" && raw) {
         node.style.cssText = String(raw).replace(/(-?\d*\.?\d+)rpx\b/g, (_, n) => (Number(n) / 7.5) + "vw");
       }
-      if (["id", "class", "placeholder", "maxlength", "width", "height", "role"].includes(name) && raw != null) {
+      if (["id", "class", "placeholder", "maxlength", "width", "height"].includes(name) && raw != null) {
         node.setAttribute(name, raw);
       }
       if (name === "hidden" || name === "disabled") node.toggleAttribute(name, Boolean(raw));

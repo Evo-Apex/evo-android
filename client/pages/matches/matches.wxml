@@ -31,14 +31,6 @@
     <text class="msg-body">{{err.message}}</text>
   </view>
 
-  <button class="evo-watch-entry" bindtap="onWatch">
-    <text>
-      <text class="evo-watch-entry-title">{{lang === 'en' ? 'Watch live' : '看直播'}}</text>
-      <text class="evo-watch-entry-sub">{{lang === 'en' ? 'Main broadcasts and player POVs' : '主舞台与选手第一视角'}}</text>
-    </text>
-    <text class="evo-watch-entry-arrow">›</text>
-  </button>
-
   <!-- 赛季（2026-11-08 照 August 的「赛季进度条」设计稿）：分包 pro 里的组件，异步加载；云端没数据时整块不出 -->
   <pro-season id="season" lang="{{lang}}"></pro-season>
 
