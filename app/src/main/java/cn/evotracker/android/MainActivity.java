@@ -80,7 +80,7 @@ public final class MainActivity extends Activity {
                     return new WebResourceResponse("text/csv", "UTF-8", 200, "OK",
                             Collections.singletonMap("Cache-Control", "no-store"), new ByteArrayInputStream(bytes));
                 }
-                if ("/_evo/maps".equals(path) || "/_evo/predator".equals(path) || "/_evo/esports".equals(path)) {
+                if ("/_evo/maps".equals(path) || "/_evo/predator".equals(path)) {
                     try {
                         return response(200, "OK", "application/json",
                                 PublicStats.fetch(path.substring("/_evo/".length())).toString());
@@ -267,20 +267,6 @@ public final class MainActivity extends Activity {
                 } catch (ActivityNotFoundException unavailable) {
                     importResult("camera_error");
                 }
-            });
-        }
-
-        @JavascriptInterface
-        public void openStream(String platform, String room, String name, boolean english) {
-            if (StreamRoom.from(platform, room) == null) return;
-            runOnUiThread(() -> {
-                if (isDestroyed()) return;
-                startActivity(new Intent(MainActivity.this, StreamActivity.class)
-                        .putExtra("platform", platform)
-                        .putExtra("room", room)
-                        .putExtra("name", name)
-                        .putExtra("english", english)
-                        .putExtra("light", lightChrome));
             });
         }
 

@@ -12,8 +12,6 @@
         <activity android:name="com.journeyapps.barcodescanner.CaptureActivity"
             android:screenOrientation="fullUser"
             tools:replace="android:screenOrientation"/>
-        <activity android:name=".StreamActivity" android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden"/>
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

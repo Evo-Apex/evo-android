@@ -17,14 +17,11 @@ final class PublicStats {
     private PublicStats() { }
 
     static JSONObject fetch(String endpoint) throws IOException, JSONException {
-        boolean esports = endpoint.equals("esports");
-        String path = esports ? "/esports.json" : "/v1/" + endpoint;
-        String version = esports ? "version" : "v";
         try {
-            return read(esports ? "dl.evotracker.cn" : PRIMARY_HOST, path, version);
+            return read(PRIMARY_HOST, endpoint);
         } catch (IOException | JSONException primaryError) {
             try {
-                return read(esports ? "dl.cnevo.cn" : RELAY_HOST, path, version);
+                return read(RELAY_HOST, endpoint);
             } catch (IOException | JSONException relayError) {
                 relayError.addSuppressed(primaryError);
                 throw relayError;
@@ -32,9 +29,9 @@ final class PublicStats {
         }
     }
 
-    private static JSONObject read(String host, String path, String version) throws IOException, JSONException {
+    private static JSONObject read(String host, String endpoint) throws IOException, JSONException {
         HttpURLConnection connection = (HttpURLConnection)
-                new URL("https://" + host + path).openConnection();
+                new URL("https://" + host + "/v1/" + endpoint).openConnection();
         connection.setConnectTimeout(5000);
         connection.setReadTimeout(5000);
         connection.setInstanceFollowRedirects(false);
@@ -51,7 +48,7 @@ final class PublicStats {
                     body.append(buffer, 0, read);
                 }
                 JSONObject data = new JSONObject(body.toString());
-                if (data.optInt(version) != 1) throw new JSONException("Unexpected response version");
+                if (data.optInt("v") != 1) throw new JSONException("Unexpected response version");
                 return data;
             }
         } finally {
