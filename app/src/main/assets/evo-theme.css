@@ -122,7 +122,6 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   padding-inline: var(--evo-gutter);
   max-width: 840px;
   margin-inline: auto;
-  container-type: inline-size;
 }
 #page .navbar { column-gap: 8px; margin-inline: 0; }
 #page .navtitle { margin-left: 0; font-size: var(--fs-title); }
@@ -384,7 +383,7 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   background: rgb(5 8 13 / 70%);
   backdrop-filter: blur(4px);
 }
-:root:has(#modal[open]) { overflow: hidden; }
+:root:has(#modal[open], .ss-mask) { overflow: hidden; }
 #modal h3 { margin: 0 0 8px; font-size: 1.125rem; }
 #modal h3:empty, #modal p:empty { display: none; }
 #modal p { margin: 0 0 16px; color: var(--evo-secondary); }

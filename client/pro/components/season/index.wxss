@@ -254,7 +254,7 @@
 .ss-search { height: 80rpx; margin: var(--sp-5) 0 var(--sp-4); padding: 0 var(--sp-6); border-radius: var(--r-full); background: var(--raised); color: var(--ink); font-size: var(--fs-body); }
 .ss-search-ph { color: var(--ink3); }
 /* 队伍格子单独滚动：高度写死（弹层是一列 flex，滚动区不写死高度会撑出去、压住下面的按钮） */
-.ss-grid-wrap { height: 42vh; }
+.ss-grid-wrap { height: 42vh; min-height: 0; overscroll-behavior-y: contain; }
 .ss-grid { display: flex; flex-wrap: wrap; margin-right: -16rpx; }
 .ss-tpick {
   width: calc((100% - 48rpx) / 3);

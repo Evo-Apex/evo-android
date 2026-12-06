@@ -120,7 +120,7 @@
   </view>
 
   <!-- 选主队弹层：点遮罩或「关闭」收起；catchtap 拦住冒泡 -->
-  <view wx:if="{{picking}}" class="ss-mask" bindtap="onPickClose" catchtouchmove="noop">
+  <view wx:if="{{picking}}" class="ss-mask" bindtap="onPickClose">
     <view class="ss-sheet" catchtap="noop">
       <view class="ss-sheet-h">
         <text class="ss-sheet-t">{{T.homePickTitle}}</text>
