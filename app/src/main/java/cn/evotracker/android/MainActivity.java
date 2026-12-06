@@ -4,10 +4,10 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.DocumentsContract;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -40,6 +40,8 @@ public final class MainActivity extends Activity {
     private WebView web;
     private FrameLayout content;
     private final AtomicReference<byte[]> importData = new AtomicReference<>();
+    private boolean importPageReady;
+    private String pendingImportResult;
     private boolean lightChrome;
     private final ExecutorService requests = Executors.newFixedThreadPool(4);
 
@@ -65,6 +67,21 @@ public final class MainActivity extends Activity {
             return insets;
         });
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                importPageReady = false;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                importPageReady = "/index.html".equals(Uri.parse(url).getPath());
+                if (importPageReady && pendingImportResult != null) {
+                    String status = pendingImportResult;
+                    pendingImportResult = null;
+                    importResult(status);
+                }
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !ASSET_HOST.equals(request.getUrl().getHost());
@@ -166,18 +183,21 @@ public final class MainActivity extends Activity {
             return;
         }
         Uri uri = data.getData();
-        if (uri == null || !"content".equals(uri.getScheme()) || !DocumentsContract.isDocumentUri(this, uri)) {
+        if (uri == null || !"content".equals(uri.getScheme())) {
             importResult("read_error");
             return;
         }
         requests.execute(() -> {
+            byte[] bytes;
             try (var input = getContentResolver().openInputStream(uri)) {
                 if (input == null) throw new IOException("Missing document");
-                importData.set(LanRecords.read(input, MAX_IMPORT_BYTES));
-                importResult("ready");
-            } catch (IOException | SecurityException error) {
+                bytes = LanRecords.read(input, MAX_IMPORT_BYTES);
+            } catch (IOException | SecurityException | IllegalArgumentException error) {
                 importResult("too_large".equals(error.getMessage()) ? "too_large" : "read_error");
+                return;
             }
+            importData.set(bytes);
+            importResult("ready");
         });
     }
 
@@ -198,7 +218,12 @@ public final class MainActivity extends Activity {
 
     private void importResult(String status) {
         runOnUiThread(() -> {
-            if (!isDestroyed()) web.evaluateJavascript("window.onEvoImport?.(" + JSONObject.quote(status) + ")", null);
+            if (isDestroyed()) return;
+            if (!importPageReady) {
+                pendingImportResult = status;
+                return;
+            }
+            web.evaluateJavascript("window.onEvoImport?.(" + JSONObject.quote(status) + ")", null);
         });
     }
 

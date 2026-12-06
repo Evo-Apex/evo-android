@@ -96,11 +96,19 @@
   }
 
   async function importFile() {
-    const [data, config] = await Promise.all([fetch("/_evo/import"), fetch("/evo-ranks.json")]);
-    if (!data.ok || !config.ok) throw new Error("read_error");
-    const text = new TextDecoder("utf-8", { fatal: true }).decode(await data.arrayBuffer());
+    const bytes = await fetch("/_evo/import", { cache: "no-store" }).then((response) => {
+      if (!response.ok) throw new Error("read_error");
+      return response.arrayBuffer();
+    }).catch(() => { throw new Error("read_error"); });
+    let text;
+    try {
+      text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch (_) {
+      throw new Error("invalid_csv");
+    }
+    const config = await fetch("/evo-ranks.json");
     const { rows: imported, skipped } = window.paiquanRequire("evo/utils/csv-import.js").parse(text, await config.json());
-    const saved = await save(imported);
+    const saved = await save(imported).catch(() => { throw new Error("save_error"); });
     return { ...saved, skipped };
   }
 

@@ -11,7 +11,10 @@
     camera: "Could not open the camera. You can also import a CSV file.",
     reading: "Importing records…", invalid: "Choose a valid Evo CSV export.",
     empty: "This CSV contains no matches.", large: "Choose a CSV under 16 MB.",
-    failed: "Could not read or save the file. Try selecting it again.",
+    read: "Could not open the file. Save it to Downloads and select it again.",
+    save: "Could not save matches on this device. Check the available storage and try again.",
+    failed: "Could not import matches. Reopen Evo and try again.",
+    history: "Could not read local matches. Reopen Evo and try again.",
     total: (n) => n + " imported matches",
     done: ({ added, existing, skipped }) =>
       added + " added · " + existing + " existing" + (skipped ? " · " + skipped + " invalid" : ""),
@@ -25,7 +28,10 @@
     camera: "无法打开相机，也可以选择 CSV 文件导入。",
     reading: "正在导入战绩…", invalid: "请选择电脑版 Evo 导出的有效 CSV。",
     empty: "这份 CSV 没有对局记录。", large: "请选择 16 MB 以内的 CSV。",
-    failed: "读取或保存失败，请重新选择文件。",
+    read: "无法读取文件。请先存到手机的「下载」文件夹，再重新选择。",
+    save: "无法保存战绩。请检查手机剩余存储空间后重试。",
+    failed: "导入失败。请重新打开 Evo 后重试。",
+    history: "无法读取本机战绩。请重新打开 Evo 后重试。",
     total: (n) => "已导入 " + n + " 局战绩",
     done: ({ added, existing, skipped }) =>
       "新增 " + added + " 局 · 已有 " + existing + " 局" + (skipped ? " · 跳过 " + skipped + " 行" : ""),
@@ -51,6 +57,7 @@
     try {
       if (status === "cancel") return;
       if (status !== "ready") throw new Error(status);
+      busy = true;
       updateStatus?.(words().reading);
       window.wx.showLoading({ title: words().reading });
       const counts = await window.evoRecords.importFile();
@@ -61,6 +68,7 @@
       const copy = words();
       const messages = {
         invalid_csv: copy.invalid, empty_csv: copy.empty, too_large: copy.large,
+        read_error: copy.read, save_error: copy.save,
         invalid_code: copy.code, expired: copy.expired, network: copy.network, camera_error: copy.camera,
       };
       const message = messages[error.message] || copy.failed;
@@ -98,6 +106,7 @@
     heading.textContent = copy.title;
     const status = document.createElement("p");
     status.className = "paiquan-link-detail";
+    status.id = "evo-import-status";
     status.setAttribute("role", "status");
     status.textContent = copy.help;
     updateStatus = (message) => { if (status.isConnected) status.textContent = message; };
@@ -107,6 +116,7 @@
     scan.type = "button";
     scan.className = "paiquan-link-button paiquan-link-primary";
     scan.textContent = copy.scan;
+    scan.setAttribute("aria-describedby", status.id);
     scan.onclick = () => {
       if (busy) return;
       if (!window.PaiquanAndroid?.scanRecordCode) {
@@ -120,6 +130,7 @@
     button.type = "button";
     button.className = "paiquan-link-button";
     button.textContent = copy.action;
+    button.setAttribute("aria-describedby", status.id);
     button.onclick = window.chooseEvoImport;
     actions.append(scan, button);
     card.append(icon, heading, status, actions);
@@ -127,6 +138,6 @@
     parent.prepend(panel);
     window.evoRecords.rows().then((matches) => {
       if (matches.length && status.isConnected && !busy) status.textContent = copy.total(matches.length);
-    }).catch(() => { if (status.isConnected) status.textContent = copy.failed; });
+    }).catch(() => { if (status.isConnected && !busy) status.textContent = copy.history; });
   };
 })();
