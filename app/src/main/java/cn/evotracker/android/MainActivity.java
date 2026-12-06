@@ -110,7 +110,7 @@ public final class MainActivity extends Activity {
     @SuppressWarnings("deprecation") // Android 15+ uses the WebView background behind its system bars.
     private void applyChrome(boolean light) {
         lightChrome = light;
-        int color = Color.parseColor(light ? "#eaf0f7" : "#0a0c10");
+        int color = Color.parseColor(light ? "#eaf0f7" : "#0d121c");
         content.setBackgroundColor(color);
         web.setBackgroundColor(color);
         if (android.os.Build.VERSION.SDK_INT < 35) {
