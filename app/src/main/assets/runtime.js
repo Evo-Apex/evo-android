@@ -150,8 +150,25 @@
     flush();
     invoke(instance, "onShow");
     for (const child of instance.parts.values()) child.pageLifetimes?.show?.call(child);
+    if (instance.evoRecordsDirty) refreshEvoPage(instance);
     if (first) requestAnimationFrame(() => invoke(instance, "onReady"));
   }
+
+  function refreshEvoPage(page) {
+    page.evoRecordsDirty = false;
+    for (const child of page.parts.values()) {
+      if (["evo/components/home/index", "evo/components/overview/index", "evo/components/mystats/index"].includes(child.route)) {
+        child.load?.();
+      }
+    }
+    if (page.route === "evo/matches/matches") page.load(1);
+    if (page.route === "evo/match/match") page.load();
+  }
+
+  window.refreshEvoRecords = () => {
+    for (const page of new Set([...tabPages.values(), ...stack])) page.evoRecordsDirty = true;
+    if (stack.length) refreshEvoPage(stack.at(-1));
+  };
 
   function navigate(url, tab = false) {
     const uri = new URL(url, location.origin + "/" + (stack.at(-1)?.route || ""));

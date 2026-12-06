@@ -135,9 +135,10 @@
     actions.append(scan, button);
     card.append(icon, heading, status, actions);
     panel.append(title, card);
+    window.mountEvoSync?.(panel, page.data.lang === "en");
     parent.prepend(panel);
-    window.evoRecords.rows().then((matches) => {
-      if (matches.length && status.isConnected && !busy) status.textContent = copy.total(matches.length);
+    window.evoRecords.manualCount().then((count) => {
+      if (count && status.isConnected && !busy) status.textContent = copy.total(count);
     }).catch(() => { if (status.isConnected && !busy) status.textContent = copy.history; });
   };
 })();

@@ -123,7 +123,7 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   max-width: 840px;
   margin-inline: auto;
 }
-#page .navbar { column-gap: 8px; margin-inline: 0; }
+#page .navbar { column-gap: 8px; margin-inline: 0; padding-inline: 0; }
 #page .navtitle { margin-left: 0; font-size: var(--fs-title); }
 #page .navtime { white-space: nowrap; }
 #page .navbtn { width: 48px; height: 48px; border-radius: var(--evo-control); }
@@ -511,6 +511,19 @@ select { max-width: 100%; }
   user-select: all;
 }
 .paiquan-link-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.evo-sync { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+.evo-sync-form { display: grid; gap: 8px; }
+.evo-sync-form label { display: grid; gap: 4px; }
+.evo-sync-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--evo-border);
+  border-radius: var(--evo-control);
+  background: var(--evo-card);
+  color: var(--evo-ink);
+  font: inherit;
+}
 .paiquan-link-primary {
   color: white;
   background: var(--evo-blue-fill);
