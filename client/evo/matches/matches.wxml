@@ -21,13 +21,11 @@
         <view class="tab {{mode === 'pubs' ? 'tab-on' : ''}}" data-mode="pubs" bindtap="onMode">{{T.evoModePubs}}</view>
         <view wx:if="{{v.reviewCount || review}}" class="tab {{review ? 'tab-on' : ''}}" bindtap="onReview">{{T.evoOnlyReview}} {{v.reviewCount}}</view>
       </view>
-      <picker wx:if="{{v.picker}}" range="{{v.picker.names}}" value="{{v.picker.index}}" bindchange="onAccount">
-        <view class="evo-account" hover-class="evo-pressed">
-          <text class="evo-k">{{T.evoAccount}}</text>
-          <text class="evo-account-v">{{v.picker.names[v.picker.index]}}</text>
-          <text class="evo-k">▾</text>
-        </view>
-      </picker>
+      <view wx:if="{{v.picker}}" class="evo-account-picker">
+        <text class="evo-account-caption">{{T.evoAccount}}</text>
+        <picker class="evo-account-select" aria-label="{{T.evoAccount}}" range="{{v.picker.names}}"
+          value="{{v.picker.index}}" bindchange="onAccount"></picker>
+      </view>
     </view>
 
     <view wx:if="{{state === 'empty'}}" class="panel"><text class="evo-dim">{{emptyText}}</text></view>

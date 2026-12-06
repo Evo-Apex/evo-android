@@ -48,20 +48,6 @@
   font-size: var(--fs-body);
 }
 
-/* ---------- 账号切换 ---------- */
-.evo-account {
-  display: flex;
-  align-items: center;
-  min-height: 80rpx;
-  padding: 0 var(--sp-6);
-  margin-bottom: var(--sp-4);
-  background: var(--card);
-  border: 1rpx solid var(--line);
-  border-radius: var(--r-xl);
-  box-sizing: border-box;
-}
-.evo-account-v { flex: 1; min-width: 0; margin: 0 var(--sp-4); font-size: var(--fs-body); font-weight: var(--fw-bold); }
-
 /* RP 涨跌：数字自带 +/− 号，颜色只是辅助（颜色不单独表意） */
 .evo-rp-good { color: var(--up); }
 .evo-rp-bad { color: var(--down); }

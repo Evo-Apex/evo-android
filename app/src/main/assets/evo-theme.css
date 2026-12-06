@@ -271,6 +271,54 @@ img { display: inline-block; vertical-align: middle; }
 input { min-width: 0; }
 canvas { display: block; }
 select { max-width: 100%; }
+.evo-account-picker {
+  --account-caption-width: 4.375rem;
+  position: relative;
+  margin-block-end: 12px;
+}
+.evo-account-caption {
+  position: absolute;
+  inset-inline-start: 1px;
+  top: 50%;
+  width: var(--account-caption-width);
+  transform: translateY(-50%);
+  border-inline-end: 1px solid var(--evo-blue-line);
+  color: var(--evo-blue-ink);
+  font-size: var(--fs-sub);
+  font-weight: var(--fw-bold);
+  text-align: center;
+  pointer-events: none;
+}
+.evo-account-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding-block: 10px;
+  padding-inline: calc(var(--account-caption-width) + 12px) 36px;
+  border: 1px solid var(--evo-blue-line);
+  border-radius: 4px;
+  background: linear-gradient(105deg, var(--evo-blue-tint), var(--evo-card) 70%);
+  color: var(--evo-ink);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.evo-account-picker::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 16px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--evo-blue-ink);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.evo-account-select:active { background: var(--evo-blue-tint); }
+.evo-account-select option { background: var(--evo-card); color: var(--evo-ink); }
 [data-touch] { touch-action: none; }
 #page .me-wrap { min-height: 0; padding-block: 16px 8px !important; }
 #page .me-topbar { display: none; }
