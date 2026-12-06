@@ -34,7 +34,8 @@
   --evo-radius: 12px;
   --evo-gutter: clamp(16px, 6vw, 36px);
   --evo-card-inset: 8px;
-  --evo-card-inset-large: 11px;
+  --evo-card-inset-large: 12px;
+  --evo-card-gap: 10px;
   --evo-text-spacing: .02em;
   --evo-body-leading: 1.6;
   --evo-font: "Roboto", "Noto Sans CJK SC", "Noto Sans SC", system-ui, sans-serif;
@@ -103,14 +104,14 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   --fs-min: .75rem;
   --fs-sub: .8125rem;
   --fs-body: .875rem;
-  --fs-section: 1rem;
-  --fs-head: 1.125rem;
-  --fs-title: 1.25rem;
-  --fs-display: 1.375rem;
-  --fs-big: 1.625rem;
-  --fs-hero: 2rem;
-  --fw-bold: 650;
-  --fw-num: 700;
+  --fs-section: .9375rem;
+  --fs-head: 1rem;
+  --fs-title: 1.125rem;
+  --fs-display: 1.25rem;
+  --fs-big: 1.375rem;
+  --fs-hero: 1.625rem;
+  --fw-bold: 600;
+  --fw-num: 650;
   font-family: var(--evo-font);
   font-size: var(--fs-body);
   line-height: var(--evo-body-leading);
@@ -124,7 +125,7 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   container-type: inline-size;
 }
 #page .navbar { column-gap: 8px; margin-inline: 0; }
-#page .navtitle { margin-left: 0; font-size: 1.25rem; }
+#page .navtitle { margin-left: 0; font-size: var(--fs-title); }
 #page .navtime { white-space: nowrap; }
 #page .navbtn { width: 48px; height: 48px; border-radius: var(--evo-control); }
 #page .navbtn-settings { display: grid; place-items: center; }
@@ -161,14 +162,6 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
 :root[data-theme="light"] #page :is(.gcard, .ss-card, .me-group, .panel) {
   box-shadow: 0 4px 16px -4px rgb(23 25 30 / 8%), inset 0 1px 0 rgb(255 255 255 / 90%);
 }
-@container (min-width: 560px) {
-  #page .evo-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-  #page .evo-stat { width: auto; margin-bottom: 0; }
-}
 #page .panel { padding: var(--evo-card-inset); }
 #page .panel.evo-list { padding-block: 6px 4px; }
 #page .msg { padding: min(var(--evo-card-inset), 2.8vw); }
@@ -182,18 +175,17 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
 }
 #page :is(.nx-hero, .rs-champ) { padding: 6px 8px; }
 #page .algs-head { padding: 6px 8px; }
-#page .gcard { margin-bottom: 8px; }
-#page .gview { height: 17vw; }
-#page .gbody { padding: 4px 6px 5px; }
+#page .gcard { margin-bottom: var(--evo-card-gap); }
+#page .gview { height: clamp(52px, 15vw, 104px); }
+#page .gbody { padding: 6px 8px 7px; }
 #page .wcard { padding: 5px; }
 #page .rtut-card { padding: 6px; }
 #page .evo-rank-section { padding: var(--evo-card-inset-large); }
-#page .evo-rank-rp { margin-block: 4px; gap: 5px; }
+#page .evo-rank-rp { margin-block: 6px; gap: 4px 10px; }
 #page .evo-mini-v { letter-spacing: .045em; }
-#page .evo-minis { margin-top: 6px; padding-block: 4px; }
-#page .evo-trend { padding: 8px var(--evo-card-inset-large) 10px; }
-#page .evo-chart { height: clamp(104px, 27vw, 140px); }
-#page .evo-stat { padding-block: 5px; }
+#page .evo-minis { margin-top: 8px; padding-block: 5px; gap: 8px; }
+#page .evo-trend { padding: 8px var(--evo-card-inset-large) 11px; }
+#page .evo-chart { height: clamp(96px, 25vw, 126px); }
 #page .evo-row { min-height: max(48px, 12vw); }
 #page :is(.ss-t, .navtitle, .hsec-t, .gtitle, .hmore-t) { text-wrap: balance; }
 #page :is(.hhero-cd, .hsmall-soon, .cd, .rp-num, .evo-rank-rp, .evo-kpi-v, .rbar-v, .qbar-v) {
@@ -479,16 +471,17 @@ select { max-width: 100%; }
 #page .me-topbar { display: none; }
 .paiquan-profile { margin-bottom: 24px; }
 .paiquan-profile h1 {
-  margin: 0 0 16px;
-  font-size: 1.625rem;
+  margin: 0 0 12px;
+  font-size: var(--fs-title);
   line-height: 1.3;
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 .paiquan-link {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
   gap: 4px 10px;
   padding: var(--evo-card-inset-large);
+  padding-block: 11px;
   border: 1px solid var(--evo-blue-line);
   border-radius: var(--evo-radius);
   background: var(--evo-blue-tint);
@@ -502,7 +495,7 @@ select { max-width: 100%; }
   border-radius: var(--evo-control);
   background: var(--evo-raised);
 }
-.paiquan-link-title { margin: 0; color: var(--evo-ink); font-size: 1rem; font-weight: 700; }
+.paiquan-link-title { margin: 0; color: var(--evo-ink); font-size: var(--fs-section); font-weight: var(--fw-bold); }
 .paiquan-link-detail { margin: 0; color: var(--evo-secondary); font-size: .8125rem; }
 .paiquan-link code, .paiquan-link-actions { grid-column: 1 / -1; margin-top: 8px; }
 .paiquan-link code {
@@ -549,7 +542,7 @@ select { max-width: 100%; }
 }
 #page .hnav-logo { width: 36px; height: 36px; border-radius: var(--evo-control); }
 #page .hnav-main { margin-left: 0; }
-#page .hnav-t { font-size: 1.25rem; }
+#page .hnav-t { font-size: var(--fs-title); }
 #page .hnav-s { color: var(--evo-muted); }
 #page .hnav-s:empty, #page .hhero-deco { display: none; }
 #page .hsec { margin-block: 20px 8px; }
@@ -562,7 +555,7 @@ select { max-width: 100%; }
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 8px;
-  min-height: 146px;
+  min-height: 136px;
   padding: var(--evo-card-inset-large);
   background: var(--evo-hero);
   border: 1px solid var(--evo-blue-line);
@@ -590,7 +583,7 @@ select { max-width: 100%; }
 #page .hhero-lab { color: var(--evo-hero-ink); text-shadow: 0 1px 4px var(--evo-hero); }
 #page .hhero-map { grid-column: 1; grid-row: 2; margin: 0; overflow-wrap: anywhere; }
 #page .hhero-row { display: contents; }
-#page .hhero-cd { grid-column: 2; grid-row: 2; text-align: end; white-space: nowrap; font-size: 2rem; }
+#page .hhero-cd { grid-column: 2; grid-row: 2; text-align: end; white-space: nowrap; font-size: var(--fs-hero); }
 #page .hhero-sub { grid-column: 1 / -1; grid-row: 3; margin: 0; padding: 0; }
 #page .hbar-hero { grid-column: 1 / -1; height: 3px; margin: 0; }
 #page .hbar-hero .hbar-in { background: var(--evo-hero-blue) !important; }
@@ -609,11 +602,13 @@ select { max-width: 100%; }
 #page .hsmall .hbar-in { background: var(--evo-blue) !important; }
 #page .hmore { padding: var(--evo-card-inset); min-height: 80px; }
 #page .hmore-ic { width: 18px; height: 18px; filter: grayscale(1); }
-#page .hmore-t { margin-top: 8px; font-size: 1rem; }
+#page .hmore-t { margin-top: 8px; font-size: var(--fs-section); }
 
 @media (max-width: 340px) {
-  #page .hhero-cd { font-size: 1.625rem; }
+  #page .hhero-cd { font-size: var(--fs-big); }
   #page .hsmall { padding: 7px; }
+  #page .evo-stat { padding-inline: 5px; }
+  #page .gbody { padding-inline: 6px; }
   #page .gdesc { letter-spacing: .005em; }
 }
 @media (min-width: 640px) {
