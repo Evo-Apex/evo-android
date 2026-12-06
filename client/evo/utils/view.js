@@ -54,8 +54,8 @@ var DIVISION_NUMBER = { IV: 4, III: 3, II: 2, I: 1 };
 // line / grid / card：--accent-ink / --ink3 / --card；首页「我的数据」（2026-11-15）的六维图、小曲线另外用
 // label --ink2（顶点的字）、avg --prog（平均线）、up / down（小曲线终点：涨了 / 跌了）
 var CHART_COLORS = {
-  dark: { line: "#ff5a52", grid: "#8b95a6", card: "#141821", label: "#9aa4b4", avg: "#5b8def", up: "#3ddc84", down: "#ff5252" },
-  light: { line: "#c62828", grid: "#5f6a79", card: "#ffffff", label: "#545f6e", avg: "#3a6fd8", up: "#0e7c43", down: "#c62828" }
+  dark: { line: "#38bdf8", grid: "rgba(255, 255, 255, 0.08)", card: "#131b2a", label: "#94a3b8", avg: "#38bdf8", up: "#10b981", down: "#f43f5e" },
+  light: { line: "#0284c7", grid: "rgba(0, 0, 0, 0.08)", card: "#ffffff", label: "#545f6e", avg: "#0284c7", up: "#059669", down: "#e11d48" }
 };
 
 var DASH = "—";

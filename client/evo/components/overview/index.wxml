@@ -40,7 +40,7 @@
       </view>
 
       <!-- 段位 + 三个小数字：一眼回答"现在什么段、今天打得怎么样" -->
-      <view class="panel">
+      <view class="panel evo-card-rank">
         <block wx:if="{{v.all}}">
           <text class="evo-k">{{T.evoRank}}</text>
           <text class="evo-dim">{{T.evoRankAll}}</text>

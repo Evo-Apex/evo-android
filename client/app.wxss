@@ -17,34 +17,37 @@
    同一个红要同时干这两件事只能取折中值 —— 填充那个红当文字时只有 4.04:1，不达标。
    所以按用途分两个令牌，而不是硬凑一个"万能红"。 */
 page {
-  --bg: #0a0c10;          /* 页面底 */
-  --sunken: #0f131a;      /* 图片占位 / 下沉块 */
-  --card: #141821;        /* 卡片 */
-  --raised: #252c38;      /* 卡中卡：比卡片亮一档 */
-  --track: #242a34;       /* 进度槽 / 分隔线 */
-  --line: #252c38;        /* 边框 */
-  --ink: #eef1f6;         /* 主文字 */
-  --ink2: #9aa4b4;        /* 次文字 */
-  --ink3: #8b95a6;        /* 弱文字（正文仍要 ≥4.5:1） */
-  --glass: rgba(255, 255, 255, 0.04);
+  --bg: #090d16;          /* 页面底：深石板青黑，现代电竞暗黑风 */
+  --sunken: #0d121c;      /* 图片占位 / 下沉块 */
+  --card: #131b2a;        /* 卡片主底色：带冷青深石板 */
+  --raised: #1c2638;      /* 卡中卡：比卡片亮一档 */
+  --track: #1e293b;       /* 进度槽 / 分隔线 */
+  --line: rgba(255, 255, 255, 0.08); /* 边框：极细微光半透明边 */
+  --ink: #f8fafc;         /* 主文字：近纯白高对比 */
+  --ink2: #94a3b8;        /* 次文字：石板冷灰 */
+  --ink3: #64748b;        /* 弱文字：微弱标注 */
+  --glass: rgba(30, 41, 59, 0.65); /* 玻璃拟态半透明底 */
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-bevel: inset 0 1rpx 1rpx 0 rgba(255, 255, 255, 0.12);
+  --brand-cyan: #38bdf8;
   --accent: #d92b2b;      /* 填充用（白字压其上 4.85:1） */
   --accent-ink: #ff5a52;  /* 强调色**当文字**时用这个 */
-  --up: #3ddc84;
-  --down: #ff5252;
-  --warn: #ffb020;
-  --ok-ink: #3ddc84;
-  --err-ink: #ffb3b3;
-  --warn-ink: #ffd591;
-  --info-ink: #a9cfff;
+  --up: #10b981;
+  --down: #f43f5e;
+  --warn: #fbbf24;
+  --ok-ink: #34d399;
+  --err-ink: #fca5a5;
+  --warn-ink: #fde68a;
+  --info-ink: #7dd3fc;
   /* 首页（2026-10-27）：「现在玩什么」的大卡**两套主题都是深色底**（示意图如此：浅色页面上一块深色卡最先被看到），
      所以它有自己的一组颜色；--prog 是段位条、热门传奇这类进度条的填充色（非文字，对槽 ≥3:1） */
-  --hero-bg: #1d2330;
-  --hero-line: #343d4d;
-  --hero-ink: #f3f5f9;      /* 大卡底上 14.9:1 */
-  --hero-ink2: #aeb7c6;     /* 大卡底上 8.0:1 */
-  --hero-track: rgba(255, 255, 255, 0.14);
-  --hero-warn: #ffb020;
-  --prog: #5b8def;
+  --hero-bg: #141c2c;
+  --hero-line: rgba(56, 189, 248, 0.25);
+  --hero-ink: #f8fafc;      /* 大卡底上 14.9:1 */
+  --hero-ink2: #94a3b8;     /* 大卡底上 8.0:1 */
+  --hero-track: rgba(255, 255, 255, 0.12);
+  --hero-warn: #fbbf24;
+  --prog: #38bdf8;
 
   /* ---------- 排版令牌 ----------
      字号 7 档，含微信官方列出的全部 5 档（22/17/15/14/12pt）。
@@ -707,6 +710,7 @@ page {
   border-radius: var(--r-xl);
   padding: var(--sp-6);
   margin-bottom: var(--sp-4);
+  box-shadow: 0 8rpx 24rpx -4rpx rgba(0, 0, 0, 0.45), inset 0 1rpx 1rpx 0 rgba(255, 255, 255, 0.08);
 }
 .plats { display: flex; flex-wrap: wrap; justify-content: space-between; }
 .plat {
