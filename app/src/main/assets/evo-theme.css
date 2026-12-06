@@ -112,7 +112,7 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   line-height: var(--evo-body-leading);
 }
 #page { display: flow-root; min-height: 100dvh; padding-bottom: 16px; }
-#page.with-tabs { padding-bottom: calc(var(--evo-tab-height) + 16px); }
+#page.with-tabs { padding-bottom: calc(var(--evo-tab-height) + 28px); }
 #page .wrap { padding-inline: var(--evo-gutter); max-width: 840px; margin-inline: auto; }
 #page .navbar { column-gap: 8px; margin-inline: 0; }
 #page .navtitle { margin-left: 0; font-size: 1.25rem; }
@@ -190,45 +190,120 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
 #back { min-height: 48px; color: var(--evo-blue-ink); font-size: 27px; border: 0; background: none; line-height: 1; }
 
 #tabs {
+  --tab-i: 0;
+  --tab-sx: 1;
+  --tab-sy: 1;
   position: fixed;
   z-index: 10;
-  inset: auto 0 0;
+  inset: auto max(12px, calc((100% - 720px) / 2)) 10px;
   display: flex;
   justify-content: center;
   height: var(--evo-tab-height);
-  padding: 4px max(8px, calc((100% - 720px) / 2));
-  background: var(--evo-chrome);
-  border-top: 1px solid var(--evo-border);
+  padding: 4px;
+  border-radius: 999px;
+  isolation: isolate;
+  background:
+    radial-gradient(80% 140% at 50% 45%, rgb(255 255 255 / 5%), transparent),
+    linear-gradient(180deg, rgb(19 27 42 / 64%), rgb(9 13 22 / 78%));
+  -webkit-backdrop-filter: blur(16px) saturate(165%) contrast(1.04);
+  backdrop-filter: blur(16px) saturate(165%) contrast(1.04);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 48%),
+    inset 0 1px 1px rgb(255 255 255 / 22%),
+    inset 0 -1px 1px rgb(255 255 255 / 6%),
+    inset 0 0 0 1px rgb(255 255 255 / 8%);
+  transition: transform 280ms cubic-bezier(.34, 1.4, .4, 1);
+}
+:root[data-theme="light"] #tabs {
+  background:
+    radial-gradient(80% 140% at 50% 45%, rgb(255 255 255 / 72%), rgb(255 255 255 / 35%)),
+    linear-gradient(180deg, rgb(241 244 249 / 76%), rgb(234 240 247 / 88%));
+  box-shadow:
+    0 10px 28px rgb(23 25 30 / 12%),
+    inset 0 1px 1px rgb(255 255 255 / 92%),
+    inset 0 -1px 1px rgb(34 102 204 / 10%),
+    inset 0 0 0 1px rgb(255 255 255 / 65%);
+}
+#tabs[data-pressed] { transform: scale(1.016); }
+#tabs::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 5);
+  border-radius: 999px;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 140% at 26% 18%, rgb(255 255 255 / 22%), rgb(56 189 248 / 12%) 56%, rgb(16 33 51 / 28%));
+  -webkit-backdrop-filter: blur(2px) saturate(150%) contrast(1.03);
+  backdrop-filter: blur(2px) saturate(150%) contrast(1.03);
+  box-shadow:
+    inset 0 1px 1.5px rgb(255 255 255 / 34%),
+    inset 0 -1px 1px rgb(56 189 248 / 24%),
+    0 6px 18px rgb(0 0 0 / 28%);
+  transform: translate3d(calc(var(--tab-i) * 100%), 0, 0) scale(var(--tab-sx), var(--tab-sy));
+  transform-origin: center;
+  transition:
+    transform 460ms cubic-bezier(.22, 1.35, .32, 1),
+    background 320ms ease,
+    box-shadow 320ms ease;
+  will-change: transform;
+}
+:root[data-theme="light"] #tabs::before {
+  background:
+    radial-gradient(120% 140% at 26% 18%, rgb(255 255 255 / 92%), rgb(34 102 204 / 14%) 62%, rgb(230 239 252 / 55%));
+  box-shadow:
+    inset 0 1px 1.5px rgb(255 255 255 / 98%),
+    inset 0 -1px 1px rgb(34 102 204 / 20%),
+    0 4px 14px rgb(34 102 204 / 14%);
+}
+/* shortcut: Chromium-only SVG backdrop-filter refraction, falls back to standard frosted blur on other engines */
+@supports (backdrop-filter: url("#lg-lens")) {
+  #tabs::before {
+    backdrop-filter: url("#lg-lens") blur(1.5px) saturate(155%) contrast(1.04);
+  }
+}
+#tabs[data-pressed]::before {
+  --tab-sx: 1.12;
+  --tab-sy: 1.07;
+  box-shadow:
+    inset 1px 1px 2px rgb(255 255 255 / 48%),
+    inset -1px -1px 1.5px rgb(56 189 248 / 36%),
+    0 10px 24px rgb(0 0 0 / 34%);
 }
 #tabs button {
   flex: 1;
   min-width: 0;
   min-height: 48px;
   position: relative;
+  z-index: 1;
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 2px;
   padding: 2px;
   border: 0;
-  border-radius: var(--evo-control);
+  border-radius: 999px;
   background: transparent;
   color: var(--evo-muted);
   font: 500 .75rem/1 var(--evo-font);
-  transition: color 140ms ease, background-color 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 220ms ease, transform 320ms cubic-bezier(.34, 1.56, .64, 1);
 }
 #tabs button[aria-current="page"] {
   color: var(--evo-blue-ink);
-  background: linear-gradient(0deg, var(--evo-blue-tint), transparent);
+  font-weight: 650;
+  transform: translateY(-1px);
 }
 #tabs button[aria-current="page"]::after {
   content: "";
   position: absolute;
-  inset-block-end: 0;
-  inset-inline: 14%;
+  inset-block-end: 3px;
+  width: 16px;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--evo-blue) 35% 65%, transparent);
-  box-shadow: 0 -1px 6px var(--evo-blue-line);
+  border-radius: 999px;
+  background: var(--evo-blue);
+  box-shadow: 0 0 8px var(--evo-blue);
 }
 .tab-icon {
   position: relative;
@@ -236,18 +311,23 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   height: 26px;
   object-fit: contain;
   padding: 4px;
+  transition: transform 360ms cubic-bezier(.34, 1.56, .64, 1), filter 220ms ease;
 }
-#tabs button[aria-current="page"] .tab-icon { filter: brightness(1.25) sepia(1) hue-rotate(175deg) saturate(2); }
+#tabs button[aria-current="page"] .tab-icon {
+  transform: translateY(-1px) scale(1.08);
+  filter: brightness(1.25) sepia(1) hue-rotate(175deg) saturate(2) drop-shadow(0 2px 6px rgb(56 189 248 / 35%));
+}
 :root[data-theme="light"] .tab-icon { filter: brightness(.72); }
 :root[data-theme="light"] #tabs button[aria-current="page"] .tab-icon {
-  filter: brightness(.68) sepia(1) hue-rotate(175deg) saturate(3);
+  filter: brightness(.68) sepia(1) hue-rotate(175deg) saturate(3) drop-shadow(0 2px 5px rgb(34 102 204 / 22%));
 }
-#tabs button:active, #back:active { color: var(--evo-blue-ink); background: var(--evo-raised); }
+#tabs button:active { transform: scale(.93); }
+#back:active { color: var(--evo-blue-ink); background: var(--evo-raised); }
 
 #message {
   position: fixed;
   z-index: 12;
-  bottom: calc(var(--evo-tab-height) + 12px);
+  bottom: calc(var(--evo-tab-height) + 22px);
   left: 50%;
   transform: translateX(-50%);
   max-width: 85vw;

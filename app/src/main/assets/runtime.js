@@ -467,8 +467,24 @@
       const button = tabbar.children[index];
       const selected = definition.pagePath === owner.route;
       button.lastChild.textContent = definition.text;
-      if (selected) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
+      if (selected) {
+        button.setAttribute("aria-current", "page");
+        const prev = Number(tabbar.dataset.i ?? index);
+        tabbar.dataset.i = index;
+        tabbar.style.setProperty("--tab-i", index);
+        if (prev !== index) {
+          const hop = Math.min(Math.abs(index - prev), 3);
+          tabbar.style.setProperty("--tab-sx", (1 + hop * 0.13).toFixed(2));
+          tabbar.style.setProperty("--tab-sy", (1 - hop * 0.04).toFixed(2));
+          clearTimeout(tabbar.wxMorph);
+          tabbar.wxMorph = setTimeout(() => {
+            tabbar.style.setProperty("--tab-sx", 1);
+            tabbar.style.setProperty("--tab-sy", 1);
+          }, 210);
+        }
+      } else {
+        button.removeAttribute("aria-current");
+      }
     }
   }
 
@@ -600,6 +616,9 @@
     button.onclick = () => navigate("/" + tab.pagePath, true);
     tabbar.append(button);
   }
+  const clearPress = () => tabbar.removeAttribute("data-pressed");
+  tabbar.addEventListener("pointerdown", () => tabbar.setAttribute("data-pressed", ""), { passive: true });
+  for (const e of ["pointerup", "pointercancel", "pointerleave"]) tabbar.addEventListener(e, clearPress, { passive: true });
 
   for (const [dom, type] of Object.entries({
     click: "tap", change: "change", input: "input", touchstart: "touchstart",
