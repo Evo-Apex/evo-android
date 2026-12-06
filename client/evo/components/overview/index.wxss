@@ -52,7 +52,7 @@
   background: var(--rank-light);
 }
 .evo-rank { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
-.evo-rank-text { flex: 1 1 auto; min-width: 0; }
+.evo-rank-text { flex: 1 1 auto; min-width: 0; container-type: inline-size; }
 .evo-emblem::before {
   content: "";
   position: absolute;
@@ -107,11 +107,15 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
-  letter-spacing: -.05em;
+  letter-spacing: .055em;
   overflow-wrap: anywhere;
   text-shadow: 0 1px rgba(220, 241, 255, .35), 0 4px 16px rgba(4, 9, 19, .45);
 }
-.evo-rank-n-wide { font-size: clamp(34px, 10vw, 62px); }
+.evo-rank-n-wide {
+  font-size: clamp(34px, 10vw, 62px);
+  /* Leave room for the badge when a score spans more digits. */
+  font-size: min(clamp(34px, 10vw, 62px), calc(136cqi / var(--rp-digits)));
+}
 .evo-unit {
   font-size: var(--fs-min);
   font-family: var(--evo-font);

@@ -30,9 +30,11 @@
   --evo-hero-blue-ink: #7dd3fc;
   --evo-control: 8px;
   --evo-radius: 12px;
-  --evo-gutter: clamp(16px, 5.5vw, 36px);
-  --evo-card-inset: 10px;
-  --evo-card-inset-large: 13px;
+  --evo-gutter: clamp(16px, 6vw, 36px);
+  --evo-card-inset: 8px;
+  --evo-card-inset-large: 11px;
+  --evo-text-spacing: .02em;
+  --evo-body-leading: 1.6;
   --evo-font: "Roboto", "Noto Sans CJK SC", "Noto Sans SC", system-ui, sans-serif;
   --evo-number: "Chakra Petch", "Roboto", "Noto Sans CJK SC", sans-serif;
   --evo-tab-height: 60px;
@@ -57,12 +59,12 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--evo-bg); color: var(--evo-ink); font: .875rem/1.55 var(--evo-font); }
+body { margin: 0; background: var(--evo-bg); color: var(--evo-ink); font: .875rem/var(--evo-body-leading) var(--evo-font); letter-spacing: var(--evo-text-spacing); }
 [hidden] { display: none !important; }
 :lang(zh) { line-break: strict; }
 :where(button, select, input, [role="button"]):focus-visible { outline: 2px solid var(--evo-blue); outline-offset: 2px; }
 :where(button, [role="button"]):not(:disabled):not([aria-disabled="true"]) { cursor: pointer; }
-input, select, button { font-family: inherit; }
+input, select, button { font-family: inherit; letter-spacing: inherit; }
 
 #page, #page .wrap {
   --bg: var(--evo-bg);
@@ -107,7 +109,7 @@ input, select, button { font-family: inherit; }
   --fw-num: 700;
   font-family: var(--evo-font);
   font-size: var(--fs-body);
-  line-height: 1.55;
+  line-height: var(--evo-body-leading);
 }
 #page { display: flow-root; min-height: 100dvh; padding-bottom: 16px; }
 #page.with-tabs { padding-bottom: calc(var(--evo-tab-height) + 16px); }
@@ -142,27 +144,28 @@ input, select, button { font-family: inherit; }
 #page .panel { padding: var(--evo-card-inset); }
 #page .panel.evo-list { padding-block: 6px 4px; }
 #page .msg { padding: min(var(--evo-card-inset), 2.8vw); }
-#page .plat { padding: 8px; }
-#page .kv-item { padding: 6px; }
+#page .plat { padding: 6px; }
+#page .kv-item { padding: 5px 6px; }
 #page :is(.pres, .gap) { padding: min(var(--evo-card-inset), 2.3vw); }
 #page .me-card { padding: var(--evo-card-inset); }
 #page :is(.ss-season, .ev-head) { padding: var(--evo-card-inset-large); }
 #page :is(.ss-card, .pp-card, .ev-card) {
-  padding: min(12px, 3vw) min(var(--evo-card-inset-large), 3.6vw) min(10px, 2vw);
+  padding: min(10px, 2.6vw) var(--evo-card-inset-large) min(8px, 1.8vw);
 }
-#page :is(.nx-hero, .rs-champ) { padding: 8px; }
+#page :is(.nx-hero, .rs-champ) { padding: 6px 8px; }
 #page .algs-head { padding: 6px 8px; }
 #page .gcard { margin-bottom: 8px; }
-#page .gview { height: 18vw; }
-#page .gbody { padding: 5px 7px 6px; }
+#page .gview { height: 17vw; }
+#page .gbody { padding: 4px 6px 5px; }
 #page .wcard { padding: 5px; }
 #page .rtut-card { padding: 6px; }
 #page .evo-rank-section { padding: var(--evo-card-inset-large); }
-#page .evo-rank-rp { margin-block: 6px; gap: 4px; }
-#page .evo-minis { margin-top: 8px; padding-block: 5px; }
-#page .evo-trend { padding: 10px var(--evo-card-inset-large) 12px; }
-#page .evo-chart { height: clamp(108px, 29vw, 148px); }
-#page .evo-stat { padding-block: 6px; }
+#page .evo-rank-rp { margin-block: 4px; gap: 5px; }
+#page .evo-mini-v { letter-spacing: .045em; }
+#page .evo-minis { margin-top: 6px; padding-block: 4px; }
+#page .evo-trend { padding: 8px var(--evo-card-inset-large) 10px; }
+#page .evo-chart { height: clamp(104px, 27vw, 140px); }
+#page .evo-stat { padding-block: 5px; }
 #page .evo-row { min-height: max(48px, 12vw); }
 #page :is(.ss-t, .navtitle, .hsec-t, .gtitle, .hmore-t) { text-wrap: balance; }
 #page :is(.hhero-cd, .hsmall-soon, .cd, .rp-num, .evo-rank-rp, .evo-kpi-v, .rbar-v, .qbar-v) {
@@ -397,7 +400,7 @@ select { max-width: 100%; }
   font-weight: 600;
 }
 #page .me-group[data-settings] { border-color: var(--evo-border); }
-#page .me-group[data-settings] .me-row { padding: 10px 14px; min-height: 48px; }
+#page .me-group[data-settings] .me-row { padding: 8px 12px; min-height: 48px; }
 #page .me-group[data-settings] .me-row:active { background: var(--evo-raised); }
 #page .me-row:focus-visible { outline-offset: -3px; }
 #page .me-group:is([data-settings="preferences"], [data-settings="information"]) {
@@ -434,7 +437,7 @@ select { max-width: 100%; }
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 8px;
-  min-height: 158px;
+  min-height: 146px;
   padding: var(--evo-card-inset-large);
   background: var(--evo-hero);
   border: 1px solid var(--evo-blue-line);
@@ -479,17 +482,18 @@ select { max-width: 100%; }
 #page .hsmall-map { overflow-wrap: anywhere; }
 #page .hsmall .hbar { height: 3px; }
 #page .hsmall .hbar-in { background: var(--evo-blue) !important; }
-#page .hmore { padding: var(--evo-card-inset); min-height: 84px; }
+#page .hmore { padding: var(--evo-card-inset); min-height: 80px; }
 #page .hmore-ic { width: 18px; height: 18px; filter: grayscale(1); }
 #page .hmore-t { margin-top: 8px; font-size: 1rem; }
 
 @media (max-width: 340px) {
   #page .hhero-cd { font-size: 1.625rem; }
-  #page .hsmall { padding: 8px; }
+  #page .hsmall { padding: 7px; }
+  #page .gdesc { letter-spacing: .005em; }
 }
 @media (min-width: 640px) {
-  #page .hhero { padding: 20px; }
-  #page .hsmall, #page .hmore { padding: 14px; }
+  #page .hhero { padding: 18px; }
+  #page .hsmall, #page .hmore { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; }

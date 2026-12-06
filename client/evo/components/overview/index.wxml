@@ -50,7 +50,8 @@
                 <text class="evo-k">{{T.evoRank}}</text>
                 <text class="evo-rank-name">{{v.rank.name}}</text>
                 <view wx:if="{{v.rank.progress}}" class="evo-rank-rp">
-                  <text class="evo-rank-n {{v.rank.progress.length > 4 ? 'evo-rank-n-wide' : ''}}">{{v.rank.progress}}</text>
+                  <text class="evo-rank-n {{v.rank.progress.length > 4 ? 'evo-rank-n-wide' : ''}}"
+                    style="--rp-digits: {{v.rank.progress.length}};">{{v.rank.progress}}</text>
                   <text class="evo-unit">{{T.evoRpUnit}}</text>
                 </view>
                 <text wx:if="{{v.rank.asOf}}" class="evo-dim">{{v.rank.asOf}}</text>
