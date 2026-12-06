@@ -12,6 +12,8 @@ Android 在 `client/` 维护自己的页面、组件和资源，起点为派圈�
 
 输出 APK 在 `app/build/outputs/apk/debug/app-debug.apk`。传到手机后从文件管理器安装，或用 `adb install -r app/build/outputs/apk/debug/app-debug.apk` 覆盖调试包。
 
+发测试包时直接复制 Gradle 生成的 APK。Android 要求安装包中的 `resources.arsc` 保持未压缩并按 4 字节对齐。
+
 ## 导入战绩
 
 1. 让电脑和手机连到同一个路由器，在电脑版 Evo 的设置页点「传到手机」。
