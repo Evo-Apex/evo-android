@@ -187,15 +187,18 @@ input, select, button { font-family: inherit; }
   font: 500 .75rem/1 var(--evo-font);
   transition: color 140ms ease, background-color 140ms ease;
 }
-#tabs button[aria-current="page"] { color: var(--evo-blue-ink); }
-#tabs button[aria-current="page"]::before {
+#tabs button[aria-current="page"] {
+  color: var(--evo-blue-ink);
+  background: linear-gradient(0deg, var(--evo-blue-tint), transparent);
+}
+#tabs button[aria-current="page"]::after {
   content: "";
   position: absolute;
-  inset-block-start: 3px;
-  width: 40px;
-  height: 27px;
-  background: var(--evo-blue-tint);
-  border-radius: 8px;
+  inset-block-end: 0;
+  inset-inline: 14%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--evo-blue) 35% 65%, transparent);
+  box-shadow: 0 -1px 6px var(--evo-blue-line);
 }
 .tab-icon {
   position: relative;

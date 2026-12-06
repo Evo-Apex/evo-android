@@ -204,6 +204,7 @@ function chartView(chart, T) {
   if (!chart) return null;
   return {
     points: chart.points,
+    ticks: (chart.ticks || []).map(function (tick) { return { y: tick.y, label: core.num(tick.score) }; }),
     lines: chart.lines.map(function (l) { return { y: l.y, name: tierName(l.tier, l.division, T) }; }),
     hasLines: chart.lines.length > 0,
     ago: count(T.evoChartAgo, chart.count - 1)

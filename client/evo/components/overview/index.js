@@ -111,7 +111,7 @@ Component({
       wx.importEvoRecords();
     },
 
-    /** RP 走势：红线 + 淡红底，段位分界线画成虚线，最后一局一个圆点（同 Evo 窗口） */
+    /** 画实际 RP 分数、段位分界线和最近一局。 */
     drawChart: function (attempt) {
       var tries = attempt || 0;
       var chart = this.data.v && this.data.v.chart;
@@ -134,53 +134,90 @@ Component({
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, w, h);
         var c = view.chartColors(self.data.theme);
-        var right = w - 6;   // 给最后的圆点留位置
+        var labelSize = 12;
+        ctx.font = labelSize + "px sans-serif";
+        var axisWidth = chart.ticks.reduce(function (size, tick) {
+          return Math.max(size, ctx.measureText(tick.label).width + 10);
+        }, 8);
+        var right = w - axisWidth;
+        var top = labelSize;
+        var bottom = h - labelSize;
+        var y = function (point) { return top + point * (bottom - top); };
         var n = chart.points.length;
-        var xy = chart.points.map(function (p, i) { return [n === 1 ? right : (i / (n - 1)) * right, p * h]; });
+        var xy = chart.points.map(function (p, i) { return [(i / (n - 1)) * right, y(p)]; });
+
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = c.grid;
+        ctx.fillStyle = c.label;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        chart.ticks.forEach(function (tick) {
+          var py = y(tick.y);
+          ctx.beginPath();
+          ctx.moveTo(0, py);
+          ctx.lineTo(right, py);
+          ctx.stroke();
+          ctx.fillText(tick.label, w, py);
+        });
 
         ctx.setLineDash([5, 5]);
         ctx.strokeStyle = c.grid;
         ctx.lineWidth = 1;
         chart.lines.forEach(function (l) {
           ctx.beginPath();
-          ctx.moveTo(0, l.y * h);
-          ctx.lineTo(w, l.y * h);
+          ctx.moveTo(0, y(l.y));
+          ctx.lineTo(right, y(l.y));
           ctx.stroke();
         });
         ctx.setLineDash([]);
 
         ctx.beginPath();
-        ctx.moveTo(0, h);
+        ctx.moveTo(0, bottom);
         xy.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
-        ctx.lineTo(right, h);
+        ctx.lineTo(right, bottom);
         ctx.closePath();
-        ctx.globalAlpha = 0.12;
-        ctx.fillStyle = c.line;
+        var fill = ctx.createLinearGradient(0, top, 0, bottom);
+        fill.addColorStop(0, c.line + "40");
+        fill.addColorStop(1, c.line + "00");
+        ctx.fillStyle = fill;
         ctx.fill();
-        ctx.globalAlpha = 1;
 
         ctx.beginPath();
         xy.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
         ctx.strokeStyle = c.line;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2;
         ctx.lineJoin = "round";
+        if (self.data.theme === "dark") {
+          ctx.shadowColor = c.line;
+          ctx.shadowBlur = 5;
+        }
         ctx.stroke();
+        ctx.shadowBlur = 0;
 
         var end = xy[xy.length - 1];
+        ctx.save();
+        ctx.globalAlpha = .45;
+        ctx.setLineDash([3, 4]);
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(end[0], end[1], 5, 0, Math.PI * 2);
+        ctx.moveTo(end[0], end[1]);
+        ctx.lineTo(end[0], bottom);
+        ctx.stroke();
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(end[0], end[1], 3.5, 0, Math.PI * 2);
         ctx.fillStyle = c.line;
         ctx.fill();
 
-        ctx.font = "12px sans-serif";
+        ctx.textAlign = "left";
         ctx.textBaseline = "bottom";
         chart.lines.forEach(function (l) {   // 分界线的名字写在线的左上方，垫一块卡片底色
-          var y = l.y * h - 2;
+          var labelY = Math.max(labelSize, y(l.y) - 2);
           var tw = ctx.measureText(l.name).width;
           ctx.fillStyle = c.card;
-          ctx.fillRect(0, y - 14, tw + 4, 14);
-          ctx.fillStyle = c.grid;
-          ctx.fillText(l.name, 0, y);
+          ctx.fillRect(0, labelY - 14, tw + 4, 14);
+          ctx.fillStyle = c.label;
+          ctx.fillText(l.name, 0, labelY);
         });
       });
     }

@@ -269,8 +269,14 @@ function rpChart(rows, lobby, bounds) {
   low -= pad
   high += pad
   const y = (s) => Number((1 - (s - low) / (high - low)).toFixed(4)) // 0 = 顶，1 = 底
+  const tickCount = 3
+  const ticks = Array.from({ length: tickCount }, (_, i) => {
+    const score = Math.round(high - i * (high - low) / (tickCount - 1))
+    return { score, y: y(score) }
+  })
   return {
     points: points.map(y),
+    ticks,
     lines: bounds.filter((b) => b[0] >= low && b[0] <= high && boundName(b[1]))
       .map((b) => ({ y: y(b[0]), ...boundName(b[1]) })),
     count,

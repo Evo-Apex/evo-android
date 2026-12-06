@@ -40,54 +40,61 @@
       </view>
 
       <!-- 段位 + 三个小数字：一眼回答"现在什么段、今天打得怎么样" -->
-      <view class="panel evo-card-rank">
-        <block wx:if="{{v.all}}">
-          <text class="evo-k">{{T.evoRank}}</text>
-          <text class="evo-dim">{{T.evoRankAll}}</text>
-        </block>
-        <view wx:elif="{{v.rank}}" class="evo-rank">
-          <view wx:if="{{v.rank.hasEmblem}}" class="evo-emblem">
-            <image class="evo-emblem-img" src="{{v.rank.emblem}}" mode="aspectFit"></image>
-            <text wx:if="{{v.rank.division}}" class="evo-numeral" style="left: {{v.rank.plateLeft}}%; top: {{v.rank.plateTop}}%; font-size: {{v.rank.plateFont}}rpx;">{{v.rank.division}}</text>
+      <view class="evo-card-frame">
+        <view class="evo-card-rank">
+          <view class="evo-rank-section">
+            <block wx:if="{{v.all}}">
+              <text class="evo-k">{{T.evoRank}}</text>
+              <text class="evo-dim">{{T.evoRankAll}}</text>
+            </block>
+            <view wx:elif="{{v.rank}}" class="evo-rank">
+              <view class="evo-rank-text">
+                <text class="evo-k">{{T.evoRank}}</text>
+                <text class="evo-rank-name">{{v.rank.name}}</text>
+                <view wx:if="{{v.rank.progress}}" class="evo-rank-rp">
+                  <text class="evo-rank-n {{v.rank.progress.length > 4 ? 'evo-rank-n-wide' : ''}}">{{v.rank.progress}}</text>
+                  <text class="evo-unit">{{T.evoRpUnit}}</text>
+                </view>
+                <text wx:if="{{v.rank.asOf}}" class="evo-dim">{{v.rank.asOf}}</text>
+              </view>
+              <view wx:if="{{v.rank.hasEmblem}}" class="evo-emblem">
+                <image class="evo-emblem-img" src="{{v.rank.emblem}}" mode="aspectFit"></image>
+                <text wx:if="{{v.rank.division}}" class="evo-numeral" style="left: {{v.rank.plateLeft}}%; top: {{v.rank.plateTop}}%; font-size: {{v.rank.plateFont}}rpx;">{{v.rank.division}}</text>
+              </view>
+              <view wx:else class="evo-letter">{{v.rank.letter}}</view>
+            </view>
+            <block wx:else>
+              <text class="evo-k">{{T.evoRank}}</text>
+              <text class="evo-dim">{{T.evoRankNone}}</text>
+            </block>
+            <view class="evo-minis">
+              <view class="evo-mini"><text class="evo-k">{{v.rangeRpLabel}}</text><text class="evo-mini-v evo-rp-{{v.rangeRpCls}}">{{v.rangeRp}}</text></view>
+              <view class="evo-mini"><text class="evo-k">{{T.evoTodayRp}}</text><text class="evo-mini-v evo-rp-{{v.todayRpCls}}">{{v.todayRp}}</text></view>
+              <view class="evo-mini"><text class="evo-k">{{T.evoTodayGames}}</text><text class="evo-mini-v">{{v.todayGames}}</text></view>
+            </view>
           </view>
-          <view wx:else class="evo-letter">{{v.rank.letter}}</view>
-          <view class="evo-grow">
-            <text class="evo-k">{{T.evoRank}}</text>
-            <text class="evo-rank-name">{{v.rank.name}}</text>
-            <view wx:if="{{v.rank.progress}}" class="evo-rank-rp"><text class="evo-rank-n">{{v.rank.progress}}</text><text class="evo-unit">{{T.evoRpUnit}}</text></view>
-            <text wx:if="{{v.rank.asOf}}" class="evo-dim">{{v.rank.asOf}}</text>
+          <view class="evo-trend">
+            <view class="evo-trend-title">
+              {{T.evoChart}}
+              <view class="langsw evo-range">
+                <view class="langsw-i langsw-l {{range === '30' ? 'langsw-on' : ''}}" data-range="30" bindtap="onRange">{{T.evoRange30}}</view>
+                <view class="langsw-i langsw-r {{range === 'all' ? 'langsw-on' : ''}}" data-range="all" bindtap="onRange">{{T.evoRangeAll}}</view>
+              </view>
+            </view>
+            <view class="evo-trend-content">
+              <text wx:if="{{v.all}}" class="evo-dim">{{T.evoChartAll}}</text>
+              <block wx:elif="{{v.chart}}">
+                <canvas type="2d" id="evo-chart" class="evo-chart"></canvas>
+                <view class="evo-chart-foot">
+                  <text>{{v.chart.ago}}</text>
+                  <text wx:if="{{v.chart.hasLines}}">{{T.evoChartLegend}}</text>
+                  <text>{{T.evoChartLast}}</text>
+                </view>
+              </block>
+              <text wx:else class="evo-dim">{{T.evoChartNone}}</text>
+            </view>
           </view>
         </view>
-        <block wx:else>
-          <text class="evo-k">{{T.evoRank}}</text>
-          <text class="evo-dim">{{T.evoRankNone}}</text>
-        </block>
-        <view class="evo-minis">
-          <view class="evo-mini"><text class="evo-k">{{v.rangeRpLabel}}</text><text class="evo-mini-v evo-rp-{{v.rangeRpCls}}">{{v.rangeRp}}</text></view>
-          <view class="evo-mini"><text class="evo-k">{{T.evoTodayRp}}</text><text class="evo-mini-v evo-rp-{{v.todayRpCls}}">{{v.todayRp}}</text></view>
-          <view class="evo-mini"><text class="evo-k">{{T.evoTodayGames}}</text><text class="evo-mini-v">{{v.todayGames}}</text></view>
-        </view>
-      </view>
-
-      <!-- RP 走势：红线 + 淡红底，段位分界线是虚线（同 Evo 窗口） -->
-      <view class="sec-title">
-        {{T.evoChart}}
-        <view class="langsw evo-range">
-          <view class="langsw-i langsw-l {{range === '30' ? 'langsw-on' : ''}}" data-range="30" bindtap="onRange">{{T.evoRange30}}</view>
-          <view class="langsw-i langsw-r {{range === 'all' ? 'langsw-on' : ''}}" data-range="all" bindtap="onRange">{{T.evoRangeAll}}</view>
-        </view>
-      </view>
-      <view class="panel">
-        <text wx:if="{{v.all}}" class="evo-dim">{{T.evoChartAll}}</text>
-        <block wx:elif="{{v.chart}}">
-          <canvas type="2d" id="evo-chart" class="evo-chart"></canvas>
-          <view class="evo-chart-foot">
-            <text>{{v.chart.ago}}</text>
-            <text wx:if="{{v.chart.hasLines}}">{{T.evoChartLegend}}</text>
-            <text>{{T.evoChartLast}}</text>
-          </view>
-        </block>
-        <text wx:else class="evo-dim">{{T.evoChartNone}}</text>
       </view>
 
       <view class="evo-stats">
