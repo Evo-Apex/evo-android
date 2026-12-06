@@ -8,6 +8,8 @@
 /* Evo desktop surfaces and blue data series, adapted for touch. */
 :root {
   color-scheme: dark;
+  scrollbar-color: rgb(148 163 184 / 35%) transparent;
+  accent-color: #38bdf8;
   --evo-bg: #090d16;
   --evo-chrome: #0d121c;
   --evo-card: #131b2a;
@@ -42,6 +44,8 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
+  scrollbar-color: rgb(68 81 102 / 35%) transparent;
+  accent-color: #2266cc;
   --evo-bg: #f1f4f9;
   --evo-chrome: #eaf0f7;
   --evo-card: #fff;
@@ -113,7 +117,12 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
 }
 #page { display: flow-root; min-height: 100dvh; padding-bottom: 16px; }
 #page.with-tabs { padding-bottom: calc(var(--evo-tab-height) + 28px); }
-#page .wrap { padding-inline: var(--evo-gutter); max-width: 840px; margin-inline: auto; }
+#page .wrap {
+  padding-inline: var(--evo-gutter);
+  max-width: 840px;
+  margin-inline: auto;
+  container-type: inline-size;
+}
 #page .navbar { column-gap: 8px; margin-inline: 0; }
 #page .navtitle { margin-left: 0; font-size: 1.25rem; }
 #page .navtime { white-space: nowrap; }
@@ -139,8 +148,27 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
 #page .segsw-on { border: 1px solid var(--evo-blue-line); background: var(--evo-blue-tint); color: var(--evo-blue-ink); }
 #page :is(.hsec-link, .me-row, .segsw-i, .langsw-i, .evo-cta, .paiquan-link-button) { min-height: 48px; }
 #page :is(.hsec-link, .segsw-i, .langsw-i) { display: inline-flex; align-items: center; justify-content: center; }
-#page :is(.panel, .msg, .gcard, .ss-card, .me-group) { border-radius: var(--evo-radius); }
-#page :is(.gcard, .ss-card, .me-group) { border: 1px solid var(--evo-border); }
+#page :is(.panel, .msg, .gcard, .ss-card, .me-group) {
+  border-radius: var(--evo-radius);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}
+#page :is(.gcard, .ss-card, .me-group) {
+  border: 1px solid var(--evo-border);
+  background: color-mix(in srgb, var(--evo-card) 86%, transparent);
+  box-shadow: 0 6px 20px -4px rgb(0 0 0 / 32%), inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+:root[data-theme="light"] #page :is(.gcard, .ss-card, .me-group, .panel) {
+  box-shadow: 0 4px 16px -4px rgb(23 25 30 / 8%), inset 0 1px 0 rgb(255 255 255 / 90%);
+}
+@container (min-width: 560px) {
+  #page .evo-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #page .evo-stat { width: auto; margin-bottom: 0; }
+}
 #page .panel { padding: var(--evo-card-inset); }
 #page .panel.evo-list { padding-block: 6px 4px; }
 #page .msg { padding: min(var(--evo-card-inset), 2.8vw); }
@@ -346,8 +374,25 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   border-radius: var(--evo-radius);
   background: var(--evo-card);
   color: var(--evo-ink);
+  opacity: 0;
+  transform: translateY(10px) scale(.97);
+  transition: opacity 220ms ease, transform 240ms cubic-bezier(.22, 1.2, .36, 1), overlay 220ms allow-discrete, display 220ms allow-discrete;
 }
-#modal::backdrop { background: rgb(5 8 13 / 70%); }
+#modal[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+@starting-style {
+  #modal[open] {
+    opacity: 0;
+    transform: translateY(10px) scale(.97);
+  }
+}
+#modal::backdrop {
+  background: rgb(5 8 13 / 70%);
+  backdrop-filter: blur(4px);
+}
+:root:has(#modal[open]) { overflow: hidden; }
 #modal h3 { margin: 0 0 8px; font-size: 1.125rem; }
 #modal h3:empty, #modal p:empty { display: none; }
 #modal p { margin: 0 0 16px; color: var(--evo-secondary); }
@@ -577,4 +622,9 @@ select { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; }
 }
+::view-transition-old(root) { animation: evo-vt-out 160ms ease both; }
+::view-transition-new(root) { animation: evo-vt-in 220ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes evo-vt-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes evo-vt-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

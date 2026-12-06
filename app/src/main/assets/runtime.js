@@ -162,32 +162,56 @@
       scrollTo(0, 0);
       return true;
     }
-    if (tab) {
-      while (stack.length) {
-        const dismissed = stack.pop();
-        hide(dismissed, !tabPages.has(dismissed.route));
+    const commit = () => {
+      if (tab) {
+        while (stack.length) {
+          const dismissed = stack.pop();
+          hide(dismissed, !tabPages.has(dismissed.route));
+        }
+      } else {
+        hide(previous, false);
       }
+      let instance = tabPages.get(route);
+      const first = !instance;
+      if (first) {
+        instance = instantiate(route, Object.fromEntries(uri.searchParams));
+        if (tab) tabPages.set(route, instance);
+      }
+      stack.push(instance);
+      if (first) invoke(instance, "onLoad", instance.options);
+      scrollTo(0, 0);
+      show(instance, first);
+    };
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduceMotion && document.startViewTransition && previous) {
+      document.startViewTransition(() => {
+        commit();
+        queued = false;
+        render();
+      });
     } else {
-      hide(previous, false);
+      commit();
     }
-    let instance = tabPages.get(route);
-    const first = !instance;
-    if (first) {
-      instance = instantiate(route, Object.fromEntries(uri.searchParams));
-      if (tab) tabPages.set(route, instance);
-    }
-    stack.push(instance);
-    if (first) invoke(instance, "onLoad", instance.options);
-    scrollTo(0, 0);
-    show(instance, first);
     return true;
   }
 
   function back(delta = 1) {
     if (stack.length < 2) return false;
-    while (delta-- > 0 && stack.length > 1) hide(stack.pop(), true);
-    scrollTo(0, 0);
-    show(stack.at(-1), false);
+    const commit = () => {
+      while (delta-- > 0 && stack.length > 1) hide(stack.pop(), true);
+      scrollTo(0, 0);
+      show(stack.at(-1), false);
+    };
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduceMotion && document.startViewTransition) {
+      document.startViewTransition(() => {
+        commit();
+        queued = false;
+        render();
+      });
+    } else {
+      commit();
+    }
     return true;
   }
 
