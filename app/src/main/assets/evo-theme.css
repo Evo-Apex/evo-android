@@ -30,7 +30,9 @@
   --evo-hero-blue-ink: #7dd3fc;
   --evo-control: 8px;
   --evo-radius: 12px;
-  --evo-gutter: clamp(16px, 5vw, 32px);
+  --evo-gutter: clamp(16px, 5.5vw, 36px);
+  --evo-card-inset: 10px;
+  --evo-card-inset-large: 13px;
   --evo-font: "Roboto", "Noto Sans CJK SC", "Noto Sans SC", system-ui, sans-serif;
   --evo-number: "Chakra Petch", "Roboto", "Noto Sans CJK SC", sans-serif;
   --evo-tab-height: 60px;
@@ -137,6 +139,31 @@ input, select, button { font-family: inherit; }
 #page :is(.hsec-link, .segsw-i, .langsw-i) { display: inline-flex; align-items: center; justify-content: center; }
 #page :is(.panel, .msg, .gcard, .ss-card, .me-group) { border-radius: var(--evo-radius); }
 #page :is(.gcard, .ss-card, .me-group) { border: 1px solid var(--evo-border); }
+#page .panel { padding: var(--evo-card-inset); }
+#page .panel.evo-list { padding-block: 6px 4px; }
+#page .msg { padding: min(var(--evo-card-inset), 2.8vw); }
+#page .plat { padding: 8px; }
+#page .kv-item { padding: 6px; }
+#page :is(.pres, .gap) { padding: min(var(--evo-card-inset), 2.3vw); }
+#page .me-card { padding: var(--evo-card-inset); }
+#page :is(.ss-season, .ev-head) { padding: var(--evo-card-inset-large); }
+#page :is(.ss-card, .pp-card, .ev-card) {
+  padding: min(12px, 3vw) min(var(--evo-card-inset-large), 3.6vw) min(10px, 2vw);
+}
+#page :is(.nx-hero, .rs-champ) { padding: 8px; }
+#page .algs-head { padding: 6px 8px; }
+#page .gcard { margin-bottom: 8px; }
+#page .gview { height: 18vw; }
+#page .gbody { padding: 5px 7px 6px; }
+#page .wcard { padding: 5px; }
+#page .rtut-card { padding: 6px; }
+#page .evo-rank-section { padding: var(--evo-card-inset-large); }
+#page .evo-rank-rp { margin-block: 6px; gap: 4px; }
+#page .evo-minis { margin-top: 8px; padding-block: 5px; }
+#page .evo-trend { padding: 10px var(--evo-card-inset-large) 12px; }
+#page .evo-chart { height: clamp(108px, 29vw, 148px); }
+#page .evo-stat { padding-block: 6px; }
+#page .evo-row { min-height: max(48px, 12vw); }
 #page :is(.ss-t, .navtitle, .hsec-t, .gtitle, .hmore-t) { text-wrap: balance; }
 #page :is(.hhero-cd, .hsmall-soon, .cd, .rp-num, .evo-rank-rp, .evo-kpi-v, .rbar-v, .qbar-v) {
   font-family: var(--evo-number);
@@ -331,17 +358,17 @@ select { max-width: 100%; }
 }
 .paiquan-link {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  gap: 4px 12px;
-  padding: 16px;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 4px 10px;
+  padding: var(--evo-card-inset-large);
   border: 1px solid var(--evo-blue-line);
   border-radius: var(--evo-radius);
   background: var(--evo-blue-tint);
 }
 .paiquan-link-icon {
   grid-row: span 2;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
   padding: 8px;
   border-radius: var(--evo-control);
@@ -370,7 +397,7 @@ select { max-width: 100%; }
   font-weight: 600;
 }
 #page .me-group[data-settings] { border-color: var(--evo-border); }
-#page .me-group[data-settings] .me-row { padding: 12px 16px; min-height: 52px; }
+#page .me-group[data-settings] .me-row { padding: 10px 14px; min-height: 48px; }
 #page .me-group[data-settings] .me-row:active { background: var(--evo-raised); }
 #page .me-row:focus-visible { outline-offset: -3px; }
 #page .me-group:is([data-settings="preferences"], [data-settings="information"]) {
@@ -407,8 +434,8 @@ select { max-width: 100%; }
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 8px;
-  min-height: 176px;
-  padding: 16px;
+  min-height: 158px;
+  padding: var(--evo-card-inset-large);
   background: var(--evo-hero);
   border: 1px solid var(--evo-blue-line);
 }
@@ -447,12 +474,12 @@ select { max-width: 100%; }
   border-radius: var(--evo-radius);
   overflow: hidden;
 }
-#page .hsmall { margin: 0; padding: 12px; border: 0; border-radius: 0; background: transparent; }
+#page .hsmall { margin: 0; padding: var(--evo-card-inset); border: 0; border-radius: 0; background: transparent; }
 #page .hsmall + .hsmall { border-inline-start: 1px solid var(--line); }
 #page .hsmall-map { overflow-wrap: anywhere; }
 #page .hsmall .hbar { height: 3px; }
 #page .hsmall .hbar-in { background: var(--evo-blue) !important; }
-#page .hmore { padding: 12px; min-height: 96px; }
+#page .hmore { padding: var(--evo-card-inset); min-height: 84px; }
 #page .hmore-ic { width: 18px; height: 18px; filter: grayscale(1); }
 #page .hmore-t { margin-top: 8px; font-size: 1rem; }
 
@@ -461,8 +488,8 @@ select { max-width: 100%; }
   #page .hsmall { padding: 8px; }
 }
 @media (min-width: 640px) {
-  #page .hhero { padding: 24px; }
-  #page .hsmall, #page .hmore { padding: 16px; }
+  #page .hhero { padding: 20px; }
+  #page .hsmall, #page .hmore { padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; }
