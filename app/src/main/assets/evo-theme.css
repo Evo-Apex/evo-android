@@ -384,6 +384,12 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   backdrop-filter: blur(4px);
 }
 :root:has(#modal[open], .ss-mask) { overflow: hidden; }
+/* WebView's tap highlight can cover the entire clickable team picker backdrop. */
+#page .ss { -webkit-tap-highlight-color: transparent; }
+#page .ss-prompt:active { background: var(--evo-raised); }
+#page :is(.ss-home-chg, .ss-sheet-x, .ss-tpick, .ss-btn2, .ss-cta:not(.ss-cta-off)):active {
+  opacity: .75;
+}
 #modal h3 { margin: 0 0 8px; font-size: 1.125rem; }
 #modal h3:empty, #modal p:empty { display: none; }
 #modal p { margin: 0 0 16px; color: var(--evo-secondary); }
