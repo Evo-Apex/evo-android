@@ -71,8 +71,8 @@
 /* ---------- 转盘 ---------- */
 .wwheel {
   position: relative;
-  width: 600rpx;
-  height: 600rpx;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
   margin: 0 auto;
 }
 

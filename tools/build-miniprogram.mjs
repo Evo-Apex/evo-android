@@ -5,6 +5,12 @@ const [source, output] = process.argv.slice(2).map((arg) => path.resolve(arg));
 if (!source || !output) throw new Error("Usage: node tools/build-miniprogram.mjs <miniprogram> <output>");
 const read = (file) => fs.readFileSync(path.join(source, file), "utf8");
 const exists = (file) => fs.existsSync(path.join(source, file));
+const bindings = new Set();
+
+function collectBindings(text) {
+  for (const [, code] of text.matchAll(/\{\{([\s\S]*?)\}\}/g)) bindings.add(code.trim());
+  return text;
+}
 
 function filesIn(dir) {
   return fs.readdirSync(path.join(source, dir), { withFileTypes: true }).flatMap((item) => {
@@ -25,13 +31,13 @@ function parseTemplate(xml) {
     } else if (open) {
       const attrs = {};
       for (const [, key, double, single] of attributes.matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g)) {
-        attrs[key] = double ?? single ?? "";
+        attrs[key] = collectBindings(double ?? single ?? "");
       }
       const node = { tag: open, attrs, kids: [] };
       stack.at(-1).kids.push(node);
       if (!selfClosing && !voidTags.has(open)) stack.push(node);
     } else if (text?.trim()) {
-      stack.at(-1).kids.push({ text });
+      stack.at(-1).kids.push({ text: collectBindings(text) });
     }
   }
   if (stack.length !== 1) throw new Error("Unclosed WXML tag: " + stack.at(-1).tag);
@@ -42,7 +48,7 @@ function css(file) {
   if (!exists(file)) return "";
   return read(file)
     .replace(/@import\s+["']([^"']+)["']\s*;/g, (_, child) => css(path.posix.join(path.posix.dirname(file), child)))
-    .replace(/(-?\d*\.?\d+)rpx\b/g, (_, units) => (Number(units) / 7.5) + "vw")
+    .replace(/(-?\d*\.?\d+)rpx\b/g, (_, units) => `calc(${units} * var(--evo-rpx, 0.5px))`)
     .replace(/\bpage(?=\s*[{,>])/g, "#page")
     .replace(/url\((["']?)(\/[^)"']+)\1\)/g, (_, _quote, url) => "url(/mini" + url + ")");
 }
@@ -71,7 +77,13 @@ const modules = filesIn("").filter((file) => file.endsWith(".js")).map((file) =>
   JSON.stringify(file) + ": function(require,module,exports,Page,Component,App) {\n" + read(file) + "\n}"
 ));
 fs.mkdirSync(output, { recursive: true });
+// WXML uses unqualified names from the current page or list item. Ship the
+// accessors with the templates so the WebView never has to compile strings.
+const accessors = Array.from(bindings, (code) =>
+  "[" + JSON.stringify(code) + ", function(scope) { with (scope) { return (" + code + "); } }]"
+);
 fs.writeFileSync(path.join(output, "miniprogram.js"),
   "window.miniProgram = " + JSON.stringify({ pages, tabs: config.tabBar.list, screens, style: css("app.wxss") }) +
-  ";\nwindow.miniModules = {\n" + modules.join(",\n") + "\n};\n");
+  ";\nwindow.miniExpressions = new Map([\n" + accessors.join(",\n") + "\n]);" +
+  "\nwindow.miniModules = {\n" + modules.join(",\n") + "\n};\n");
 console.log("Packaged " + pages.length + " pages and " + modules.length + " JavaScript modules.");

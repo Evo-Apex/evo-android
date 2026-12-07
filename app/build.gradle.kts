@@ -5,6 +5,10 @@ plugins {
 android {
     namespace = "cn.evotracker.android"
     compileSdk = 36
+    buildFeatures { buildConfig = true }
+    if (providers.gradleProperty("evoPreview").isPresent) {
+        buildTypes.named("debug") { applicationIdSuffix = ".premium" }
+    }
 
     defaultConfig {
         applicationId = "cn.evotracker.android"

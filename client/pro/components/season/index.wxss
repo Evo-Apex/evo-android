@@ -23,6 +23,22 @@
 }
 
 /* ---------- 赛季卡 ---------- */
+.ss-final {
+  display: grid;
+  gap: 12px;
+  margin-bottom: var(--sp-6);
+  padding: var(--evo-card-inset-large);
+  background: radial-gradient(ellipse at 93% 60%, #223c55, transparent 64%), var(--hero-bg);
+  color: var(--hero-ink);
+  border: 1px solid var(--hero-line);
+  border-radius: var(--r-xl);
+}
+.ss-final-heading, .ss-final-result, .ss-final-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ss-final-heading, .ss-final-foot { font-size: var(--fs-min); color: var(--hero-ink2); }
+.ss-final-label { display: block; font-size: var(--fs-sub); color: var(--evo-hero-blue-ink); }
+.ss-final-name { font-size: clamp(1.4rem, 6vw, 1.8rem); line-height: 1.18; font-weight: 650; }
+.ss-final-logo { width: 60px; height: 54px; flex: none; }
+.ss-final-foot { padding-top: 8px; border-top: 1px solid rgb(255 255 255 / 14%); font-variant-numeric: tabular-nums; }
 .ss-season {
   display: flex;
   flex-direction: column;

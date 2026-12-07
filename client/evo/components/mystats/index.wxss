@@ -3,11 +3,10 @@
 @import "../../evo.wxss";
 @import "../../mine.wxss";
 
-/* 两列：左边那张右边留 16rpx，单出来的最后一张占满一行；同一行的两张一样高（flex 默认拉伸） */
-.mine-grid { display: flex; flex-wrap: wrap; }
-.mine-card { width: calc(50% - 8rpx); margin-top: var(--sp-4); min-width: 0; }
-.mine-left { margin-right: var(--sp-4); }
-.mine-wide { width: 100%; }
+/* 两列卡片，单出的最后一张占满一行。 */
+.mine-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
+.mine-card { min-width: 0; }
+.mine-wide { grid-column: 1 / -1; }
 
 .mine-head { display: flex; align-items: center; justify-content: space-between; }
 .mine-k { flex: 1; min-width: 0; font-size: var(--fs-sub); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -61,12 +61,6 @@
     "borderStyle": "black",
     "list": [
       {
-        "pagePath": "pages/home/home",
-        "text": "首页",
-        "iconPath": "assets/tab-home.png",
-        "selectedIconPath": "assets/tab-home-on.png"
-      },
-      {
         "pagePath": "pages/predator/predator",
         "text": "战绩",
         "iconPath": "assets/tab-stats.png",
@@ -77,6 +71,12 @@
         "text": "比赛",
         "iconPath": "assets/tab-matches.png",
         "selectedIconPath": "assets/tab-matches-on.png"
+      },
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "assets/tab-home.png",
+        "selectedIconPath": "assets/tab-home-on.png"
       },
       {
         "pagePath": "pages/games/games",

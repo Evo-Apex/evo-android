@@ -18,16 +18,19 @@ var rp = require("../utils/ringpick.js");
 var TICK_MS = 100;
 
 Page({
+  onBack: function () { wx.navigateBack({ delta: 1 }); },
   data: {
     lang: i18n.getLang(),
     T: i18n.T(i18n.getLang()),
     theme: theme.getTheme(),
 
     noData: false,
+    rounds: [],
+    hitCount: 0,
 
     score: 0,
     best: 0,
-    summary: "",
+
 
     roundText: "",
     leftSec: 0,
@@ -52,7 +55,7 @@ Page({
       return;
     }
     this._game = game;
-    this._hits = 0;
+
     this.loadRound(0);
     this.applyChrome();
   },
@@ -94,7 +97,7 @@ Page({
       phase: "guess",
       done: false,
       result: null,
-      summary: "",
+
       marks: null,
       mapName: this._view.mapName,
       image: this._view.image,
@@ -175,7 +178,7 @@ Page({
     var judged = picked >= 0 ? rp.judge(v, picked) : { hit: false, off: 0 };
     var last = this._i + 1 >= this._game.length;
 
-    this._hits += judged.hit ? 1 : 0;
+
     this._res = {
       hit: judged.hit,
       off: judged.off,
@@ -183,8 +186,12 @@ Page({
       answerLabel: v.options[v.answerIndex].label
     };
 
-    var score = this.data.score + (judged.hit ? rp.PER_SCORE : 0);
+    var points = judged.hit ? rp.PER_SCORE : 0;
+    var score = this.data.score + points;
+    var result = this.resultView();
     this.setData({
+      hitCount: this.data.hitCount + (judged.hit ? 1 : 0),
+      rounds: this.data.rounds.concat({ round: this._i + 1, map: rp.mapNameOf(this._q.map, "zh"), mapEn: rp.mapNameOf(this._q.map, "en"), outcome: this._res.timeout ? "rpTimeout" : (judged.hit ? "rpRight" : "rpWrong"), points: points }),
       phase: "result",
       score: score,
       best: Math.max(this.data.best, score),
@@ -198,13 +205,7 @@ Page({
       leftSec: 0,
       leftPct: 0,
       done: last,
-      result: this.resultView(),
-      summary: last
-        ? this.data.T.rpSummary
-            .replace("{n}", String(this._hits))
-            .replace("{m}", String(this._game.length))
-            .replace("{s}", String(score))
-        : ""
+      result: result
     });
   },
 
@@ -237,12 +238,6 @@ Page({
         .replace("{m}", String((this._game || []).length));
     }
     if (this._res) patch.result = this.resultView();
-    if (this.data.done && this._game) {
-      patch.summary = this.data.T.rpSummary
-        .replace("{n}", String(this._hits || 0))
-        .replace("{m}", String(this._game.length))
-        .replace("{s}", String(this.data.score));
-    }
     this.setData(patch);
   },
 
@@ -255,8 +250,8 @@ Page({
     var game = rp.newGame();
     if (!game.length) return;
     this._game = game;
-    this._hits = 0;
-    this.setData({ score: 0, done: false, summary: "" });
+
+    this.setData({ score: 0, rounds: [], hitCount: 0, done: false });
     this.loadRound(0);
   }
 });

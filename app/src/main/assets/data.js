@@ -56,8 +56,31 @@
       }
       return [stage];
     });
-    const teams = Array.from(new Set(stages.flatMap((stage) => stage.results.map((row) => row.team)))).map((team) => ({ team }));
-    return stages.length ? success({ year: 6, stages, teams, minor: [], cnTeams: [], snapshot: true }) : missing();
+    const logos = new Map(next.groups.flatMap(group => group.teams.map(team => [team.name, team.icon])));
+    const names = new Set(stages.flatMap(stage => stage.results.map(row => row.team)));
+    const teams = Array.from(names, team => ({ team, logo: logos.get(team) || "" }));
+    const final = { team: finished.champion.team, points: finished.champion.points,
+      logo: logos.get(finished.champion.team), updated: finished.updated };
+    return stages.length ? success({ year: 6, stages, teams, minor: [], cnTeams: [], snapshot: true, final }) : missing();
+  }
+
+  function rosterSnapshot() {
+    const next = window.paiquanRequire("data/next_match_data.js");
+    const finished = window.paiquanRequire("data/match_result_data.js");
+    const places = new Map(finished.standings.map((row) => [row.team.toLowerCase(), String(row.rank)]));
+    const teams = next.groups.flatMap((group) => group.teams.map((team) => ({
+      team: team.name,
+      teamLogo: team.icon || "",
+      place: places.get(team.name.toLowerCase()) || "",
+      teamPage: "",
+      players: (team.players || []).map((player) => ({
+        id: player.name,
+        nat: player.country || "",
+        input: player.input || "",
+        page: "",
+      })),
+    })));
+    return teams.length ? success({ teams }) : missing();
   }
 
   window.callPaiquanData = async (service, payload) => {
@@ -71,6 +94,7 @@
         case "rotation": return rotation(await request("maps", 25_000));
         case "predator": return predator(await request("predator", 60_000));
         case "proSeason": return seasonSnapshot();
+        case "proRoster": return rosterSnapshot();
         default: return missing();
       }
     } catch {

@@ -1,0 +1,19 @@
+<view class="score-report">
+  <view class="report-total">
+    <text>{{lang === 'en' ? 'Total score' : '本局总分'}}</text>
+    <text class="report-number">{{total}}</text>
+    <text>{{lang === 'en' ? 'Hits' : '命中'}} {{hits}} / {{rows.length}} · {{words.rgBest}} {{best}}</text>
+  </view>
+  <view class="report-table">
+    <view class="report-line report-head">
+      <text>{{lang === 'en' ? 'Round' : '轮次'}}</text><text>{{lang === 'en' ? 'Map' : '地图'}}</text>
+      <text>{{lang === 'en' ? 'Result' : '结果'}}</text><text>{{lang === 'en' ? 'Points' : '得分'}}</text>
+    </view>
+    <scroll-view class="report-rows" scroll-y>
+      <view wx:for="{{rows}}" wx:key="round" class="report-line">
+        <text>{{item.round}}</text><text>{{lang === 'en' ? item.mapEn : item.map}}</text>
+        <text>{{words[item.outcome]}}</text><text class="report-points">{{item.points}}</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

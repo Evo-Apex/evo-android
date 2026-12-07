@@ -1,35 +1,23 @@
 <view class="wrap theme-{{theme}}" data-lang="{{lang}}">
 
-  <!-- 自定义导航栏：左边品牌标 + 名字 + 问候语，右边留出胶囊的位置（尺寸算法同地图页） -->
-  <view class="navbar hnav" style="padding-top: {{navTop}}px; height: {{navH}}px;">
-    <image class="hnav-logo" src="/assets/logo-mark.png" mode="aspectFit"></image>
-    <view class="hnav-main">
-      <text class="hnav-t">{{T.navHome}}</text>
-      <text class="hnav-s">{{subline}}</text>
-    </view>
-    <view class="navspace" style="width: {{navRight}}px;"></view>
-  </view>
-
-  <!-- Evo：没绑定时教怎么绑定，绑定了显示段位、今日、上一局（分包 evo 的组件，异步加载） -->
   <evo-home id="evo-home" lang="{{lang}}"></evo-home>
 
   <!-- 现在玩什么：置顶的模式一张深色大卡，其余的并排小卡。点哪张都进「全部地图」（原来的地图页） -->
   <view class="hsec">
-    <text class="hsec-t">{{T.homeNow}}</text>
+    <text class="hsec-t">{{T.mapsTitle}}</text>
     <view class="hsec-link" hover-class="hpressed" bindtap="onAllMaps">{{T.homeAllMaps}} ›</view>
   </view>
 
   <view wx:if="{{err.kind}}" class="msg msg-{{err.style}}">
     <text class="msg-title">{{err.title}}</text>
     <text class="msg-body">{{err.message}}</text>
+    <button class="rotation-retry" bindtap="onRetry">{{T.evoRetry}}</button>
   </view>
 
   <view wx:elif="{{loading && !hero}}" class="hhero hhero-skel"></view>
 
-  <block wx:elif="{{hero}}">
+  <view wx:elif="{{hero}}" class="rotation-deck">
     <view class="hhero" hover-class="hpressed" bindtap="onAllMaps">
-      <!-- 等高线只是装饰（压得很淡），不带任何信息 -->
-      <image class="hhero-deco" src="/assets/home-contour.svg" mode="aspectFill"></image>
       <view class="hhero-top">
         <text class="hhero-chip">{{hero.label}}</text>
         <text wx:if="{{hero.active}}" class="hhero-lab">{{T.rotateIn}}</text>
@@ -60,7 +48,7 @@
         <text wx:else class="hsmall-soon">{{T.modeOff}}</text>
       </view>
     </view>
-  </block>
+  </view>
 
   <!-- 广告位：放在「现在玩什么」和「大家在玩什么」中间（用户 2026-10-27 定的）。
        未配置 unit-id 时整个组件不渲染（见 utils/ad.js） -->

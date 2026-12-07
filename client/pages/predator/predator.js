@@ -106,7 +106,7 @@ Page({
     this._segTouched = true;
     if (seg === this.data.seg) return;
     var self = this;
-    this.setData({ seg: seg }, function () { if (seg === "mine") self.redrawEvo(); });
+    this.setData({ seg: seg, proExpand: false, proQuery: "" }, function () { if (seg === "mine") self.redrawEvo(); });
   },
 
   /**
@@ -357,8 +357,12 @@ Page({
   },
 
   /** 展开 / 收起竖排选手列表 */
+  onHide: function () {
+    if (this.data.proExpand) this.setData({ proExpand: false, proQuery: "" });
+  },
+
   onProToggle: function () {
-    this.setData({ proExpand: !this.data.proExpand });
+    this.setData({ proExpand: !this.data.proExpand, proQuery: "" });
     this.buildProChipsView();
   },
 

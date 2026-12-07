@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
@@ -48,6 +49,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
         content = new FrameLayout(this);
         content.addView(web, new FrameLayout.LayoutParams(
@@ -116,7 +118,7 @@ public final class MainActivity extends Activity {
             }
         });
         setContentView(content);
-        applyChrome(false);
+        applyChrome(getPreferences(MODE_PRIVATE).getBoolean("lightChrome", false));
         web.loadUrl("https://" + ASSET_HOST + "/index.html");
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -124,10 +126,18 @@ public final class MainActivity extends Activity {
         }
     }
 
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (web != null && importPageReady) {
+            web.evaluateJavascript("window.onEvoSystemTheme&&window.onEvoSystemTheme()", null);
+        }
+    }
+
     @SuppressWarnings("deprecation") // Android 15+ uses the WebView background behind its system bars.
     private void applyChrome(boolean light) {
         lightChrome = light;
-        int color = Color.parseColor(light ? "#eaf0f7" : "#0d121c");
+        int color = Color.parseColor(light ? "#f2f5f9" : "#0b0f17");
         content.setBackgroundColor(color);
         web.setBackgroundColor(color);
         if (android.os.Build.VERSION.SDK_INT < 35) {
@@ -246,6 +256,7 @@ public final class MainActivity extends Activity {
             case "js" -> "application/javascript";
             case "css" -> "text/css";
             case "html" -> "text/html";
+            case "json" -> "application/json";
             case "png" -> "image/png";
             case "jpg", "jpeg" -> "image/jpeg";
             case "webp" -> "image/webp";
@@ -257,9 +268,23 @@ public final class MainActivity extends Activity {
 
     public final class Host {
         @JavascriptInterface
+        public String getVersionName() {
+            return BuildConfig.VERSION_NAME;
+        }
+
+        @JavascriptInterface
+        public boolean isSystemDark() {
+            int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            return night == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        @JavascriptInterface
         public void setLightChrome(boolean light) {
             runOnUiThread(() -> {
-                if (!isDestroyed()) applyChrome(light);
+                if (!isDestroyed() && lightChrome != light) {
+                    applyChrome(light);
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("lightChrome", light).apply();
+                }
             });
         }
 

@@ -15,8 +15,8 @@
   <!-- 还没绑定电脑：说清楚这是什么、怎么绑定 -->
   <view wx:elif="{{state === 'unbound'}}" class="panel">
     <text class="evo-t">{{lang === 'en' ? 'Import match records' : '导入战绩'}}</text>
-    <text class="evo-start-b">{{lang === 'en' ? 'In Evo on your computer, go to Settings and export all matches as CSV.' : '在电脑 Evo 的设置页选择「导出全部 CSV」。'}}</text>
-    <view class="evo-cta" hover-class="evo-pressed" bindtap="onScan">{{lang === 'en' ? 'Choose CSV' : '选择 CSV'}}</view>
+    <text class="evo-start-b">{{lang === 'en' ? 'Scan a transfer code or choose a CSV exported from Evo on your computer.' : '扫描电脑版 Evo 的传输码，或选择导出的 CSV 文件。'}}</text>
+    <view class="evo-cta" hover-class="evo-pressed" bindtap="onScan">{{lang === 'en' ? 'Import matches' : '导入战绩'}}</view>
   </view>
 
   <block wx:else>
@@ -49,10 +49,11 @@
               <view class="evo-rank-text">
                 <text class="evo-k">{{T.evoRank}}</text>
                 <text class="evo-rank-name">{{v.rank.name}}</text>
-                <view wx:if="{{v.rank.progress}}" class="evo-rank-rp">
-                  <text class="evo-rank-n" style="--rp-digits: {{v.rank.progress.length}};">{{v.rank.progress}}</text>
-                  <text class="evo-unit">{{T.evoRpUnit}}</text>
+                <view wx:if="{{v.rank.score || v.rank.progress}}" class="evo-rank-rp">
+                  <text class="evo-rank-n" style="--rp-digits: {{(v.rank.score || v.rank.progress).length}};">{{v.rank.score || v.rank.progress}}</text>
+                  <text class="evo-unit">RP</text>
                 </view>
+                <text wx:if="{{v.rank.score && v.rank.progress && v.rank.division}}" class="evo-dim">{{lang === 'en' ? 'This division' : '本段进度'}} · {{v.rank.progress}} RP</text>
                 <text wx:if="{{v.rank.asOf}}" class="evo-dim">{{v.rank.asOf}}</text>
               </view>
               <view wx:if="{{v.rank.hasEmblem}}" class="evo-emblem">
@@ -74,19 +75,30 @@
           <view class="evo-trend">
             <view class="evo-trend-title">
               {{T.evoChart}}
-              <view class="langsw evo-range">
-                <view class="langsw-i langsw-l {{range === '30' ? 'langsw-on' : ''}}" data-range="30" bindtap="onRange">{{T.evoRange30}}</view>
-                <view class="langsw-i langsw-r {{range === 'all' ? 'langsw-on' : ''}}" data-range="all" bindtap="onRange">{{T.evoRangeAll}}</view>
+              <view class="langsw evo-range seg-track {{range === 'all' ? 'seg-second' : ''}}">
+                <view class="langsw-i langsw-l {{range === '30' ? 'langsw-on' : ''}}" aria-pressed="{{range === '30'}}" data-range="30" bindtap="onRange">{{T.evoRange30}}</view>
+                <view class="langsw-i langsw-r {{range === 'all' ? 'langsw-on' : ''}}" aria-pressed="{{range === 'all'}}" data-range="all" bindtap="onRange">{{T.evoRangeAll}}</view>
               </view>
             </view>
             <view class="evo-trend-content">
               <text wx:if="{{v.all}}" class="evo-dim">{{T.evoChartAll}}</text>
               <block wx:elif="{{v.chart}}">
-                <canvas type="2d" id="evo-chart" class="evo-chart"></canvas>
+                <view class="evo-chart-plot">
+                  <canvas type="2d" id="evo-chart-grid" class="evo-chart" aria-hidden="true"></canvas>
+                  <canvas type="2d" id="evo-chart" class="evo-chart evo-chart-trend"></canvas>
+                  <input wx:if="{{point}}" type="range" class="evo-chart-slider" min="0" max="{{v.chart.points.length - 1}}"
+                    step="1" value="{{pointIndex}}" style="width: {{plotWidth}}px;" bindinput="onChartInput"
+                    aria-label="{{lang === 'en' ? 'Select a match on the RP chart' : '在 RP 走势中选择对局'}}" aria-valuetext="{{point.when}} · {{point.score}}" />
+                </view>
                 <view class="evo-chart-foot">
                   <text>{{v.chart.ago}}</text>
                   <text wx:if="{{v.chart.hasLines}}">{{T.evoChartLegend}}</text>
                   <text>{{T.evoChartLast}}</text>
+                </view>
+                <view wx:if="{{point}}" class="evo-chart-match" data-id="{{point.id}}" bindtap="onMatch"
+                  aria-label="{{point.score}} · {{point.when}} · {{lang === 'en' ? 'View match' : '查看对局'}}">
+                  <view><text class="evo-chart-score">{{point.score}}</text><text class="evo-chart-when">{{point.when}}</text></view>
+                  <text class="evo-chart-delta">{{point.change}}</text><text aria-hidden="true">›</text>
                 </view>
               </block>
               <text wx:else class="evo-dim">{{T.evoChartNone}}</text>

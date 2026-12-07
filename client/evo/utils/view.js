@@ -195,7 +195,8 @@ function rankView(rank, ctx, emblemRpx) {
     plateLeft: plate ? plate.x : 0,
     plateTop: plate ? plate.y : 0,
     plateFont: plate ? Math.round(emblemRpx * plate.h / 100 * 0.7) : 0,   // 同 Evo 窗口：铭牌高度的 70%
-    progress: has(rank.progress) ? String(rank.progress) : "",              // 同 Evo 窗口，不加逗号
+    score: Number.isInteger(rank.score) ? core.num(rank.score) : "",
+    progress: has(rank.progress) ? String(rank.progress) : "",
     asOf: when ? fill(T.evoRankAsOf, { when: when + (rank.from_lobby ? " · " + T.evoFromLobby : "") }) : ""
   };
 }

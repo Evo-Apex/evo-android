@@ -20,6 +20,8 @@ Component({
   data: {
     T: i18n.T("zh"),
     ready: false,
+    snapshot: false,
+    final: null,
     v: null,
     chip: "all",
     recent: null,
@@ -69,6 +71,8 @@ Component({
       var chip = v.chips.some(function (c) { return c.key === this.data.chip; }, this) ? this.data.chip : "all";
       this.setData({
         ready: true,
+        snapshot: !!this._raw.snapshot,
+        final: this._raw.final || null,
         v: v,
         chip: chip,
         recent: sv.visibleRecent(v, chip, this._recentOpen, T),
@@ -161,6 +165,7 @@ Component({
     },
 
     onPickDone: function () {
+      if (!this.data.pickTeam) return;
       prefs.set("homeTeam", this.data.pickTeam || "");
       this.setData({ picking: false });
       this.rebuild();

@@ -64,6 +64,7 @@ function heroCard(m, lang) {
   return {
     id: m.id,
     label: shortLabel(m, lang),
+      image: m.image,
     active: m.active,
     map: m.map || "",
     tint: m.tint,

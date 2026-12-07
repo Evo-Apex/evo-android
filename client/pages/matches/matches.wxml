@@ -1,30 +1,5 @@
 <view class="wrap theme-{{theme}}" data-lang="{{lang}}">
 
-  <!-- 自定义导航栏：⚙ 常驻左上角，和地图页一模一样（用户 2026-10 的决定）。
-       微信原生导航栏不接受任何自定义元素，所以整条自己画。 -->
-  <view class="navbar" style="padding-top: {{navTop}}px; height: {{navH}}px;">
-    <view class="navbtn navbtn-settings {{panelOpen ? 'navbtn-on' : ''}}" bindtap="onTogglePanel" aria-label="{{T.navSettings}}"></view>
-    <text class="navtitle">{{T.navMatches}}</text>
-    <view class="navspace" style="width: {{navRight}}px;"></view>
-  </view>
-
-  <!-- 设置面板：这一页只需要语言和主题（模式筛选是地图页特有的） -->
-  <view wx:if="{{panelOpen}}" class="panel">
-    <view class="panel-t">{{T.panelLang}}</view>
-    <view class="panel-row">
-      <view class="langsw">
-        <view class="langsw-i langsw-l {{lang === 'zh' ? 'langsw-on' : ''}}" data-l="zh" bindtap="onLang">中文</view>
-        <view class="langsw-i langsw-r {{lang === 'en' ? 'langsw-on' : ''}}" data-l="en" bindtap="onLang">EN</view>
-      </view>
-    </view>
-    <view class="panel-t">{{T.panelTheme}}</view>
-    <view class="panel-row">
-      <view class="langsw">
-        <view class="langsw-i langsw-l {{theme === 'dark' ? 'langsw-on' : ''}}" data-t="dark" bindtap="onTheme">{{T.themeDark}}</view>
-        <view class="langsw-i langsw-r {{theme === 'light' ? 'langsw-on' : ''}}" data-t="light" bindtap="onTheme">{{T.themeLight}}</view>
-      </view>
-    </view>
-  </view>
 
   <view wx:if="{{err.kind}}" class="msg msg-{{err.style}}">
     <text class="msg-title">{{err.title}}</text>

@@ -19,6 +19,10 @@ var nextmatch = require("../../utils/nextmatch.js");
 
 var ALL_MODES = ["pubs", "ranked", "wildcard", "mixtape"];
 var STALE_MS = 45 * 1000;        // 回到前台超过这么久就立刻重取（同地图页）
+var dates = {
+  zh: new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "long" }),
+  en: new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", weekday: "short" })
+};
 
 /** 自定义导航栏的尺寸（和地图页同一套算法：状态栏 + 胶囊位置） */
 function navMetrics() {
@@ -115,6 +119,10 @@ Page({
     wx.navigateTo({ url: "/pages/maps/maps" });
   },
 
+  onRetry: function () {
+    if (!this.data.loading) this.refresh();
+  },
+
   onEsports: function () {
     wx.switchTab({ url: "/pages/matches/matches" });
   },
@@ -178,7 +186,7 @@ Page({
     // 原生外壳（导航栏 / tabBar）的颜色 CSS 变量管不到，得用 wx 接口单独刷
     theme.applyChrome(this.data.theme);
     var patch = {
-      subline: home.greeting(new Date().getHours(), lang),
+      subline: dates[lang].format(new Date()),
       esports: home.esportsCard(nextmatch.build(lang, Date.now()), lang),
       loading: false
     };

@@ -1,8 +1,4 @@
-<!-- 「我的」（2026-11-08 照 August 的设计稿改版）：没有标题栏，内容从胶囊按钮下面开始。
-     上半部分（游戏 ID、三格统计、电脑上的 Evo）是分包 evo 的组件；下面的设置列表在这里。 -->
-<view class="wrap theme-{{theme}} me-wrap" data-lang="{{lang}}" style="padding-top: {{navTop + navH}}px;">
-  <!-- 状态栏 + 胶囊按钮那一行：固定一条和页面同色的底，往下滚时内容不会钻到胶囊底下（这一页没有标题） -->
-  <view class="me-topbar" style="height: {{navTop + navH}}px;"></view>
+<view class="wrap theme-{{theme}} me-wrap" data-lang="{{lang}}">
   <!-- Evo 的那一块（分包 evo 里的组件，异步加载；加载前先占一个空 view） -->
 
   <!-- 设置：一行 ≥ 88rpx，右边是现在的值 + ›；点了弹出选项 -->

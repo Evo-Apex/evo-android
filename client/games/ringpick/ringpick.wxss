@@ -55,18 +55,18 @@
 }
 
 /* ---------- 地图 ---------- */
-/* ⚠️ 宽高必须是 686rpx：games/utils/ringpick.js 用这个数把地图坐标换算成屏幕百分比（BOX）。
-   改这里就要同步改那边，否则圈和点会整体偏移。 */
+/* 圈与落点使用相对坐标，地图与底图按同一正方形布局。 */
 .qmap {
   position: relative;
-  width: 686rpx;
-  height: 686rpx;
-  border-radius: var(--r-md);
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: var(--r-xl);
   overflow: hidden;
   background: var(--sunken);
 }
-/* 底图按 view() 算出来的倍数放大 + 平移（style 里是 transform，这里是基准尺寸） */
-.qmap-img { width: 686rpx; height: 686rpx; }
+.qmap-img { width: 100%; height: 100%; }
 
 /* 第一个圈：白圈 + 半透明黑描边（雪地上也看得清） */
 .qring {
@@ -91,9 +91,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 96rpx;
-  height: 96rpx;
-  margin: -48rpx 0 0 -48rpx;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
 }
 .qopt-t {
   width: 56rpx;

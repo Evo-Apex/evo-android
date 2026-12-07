@@ -396,8 +396,8 @@
 
   <!-- 队伍 → 队员弹层。点遮罩或「关闭」收起；catchtap 拦住冒泡，
        否则点弹层内部也会被遮罩的 bindtap 关掉。 -->
-  <view wx:if="{{openTeam}}" class="nx-mask" bindtap="onCloseTeam" catchtouchmove="noop">
-    <view class="nx-sheet" catchtap="noop">
+  <view wx:if="{{openTeam}}" class="nx-mask" bindtap="onCloseTeam">
+    <view class="nx-sheet" role="dialog" aria-modal="true" aria-label="{{openTeam.name}}" catchtap="noop">
       <view class="nx-sheet-h">
         <view class="nx-sheet-hl">
           <view class="nx-sheet-title">

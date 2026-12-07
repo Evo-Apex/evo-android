@@ -9,13 +9,22 @@
     · 四个字母点都在白圈内、互不相挨（间距是 games/utils/ringpick.js 按 70° 算的）；
     · wx:if / wx:for 不写在同一个标签上；不用 wx:else（预览器会两个分支都渲染）。
 -->
-<view class="wrap theme-{{theme}}" data-lang="{{lang}}">
+<view class="game-screen wrap theme-{{theme}}" data-lang="{{lang}}">
 
-  <view wx:if="{{noData}}" class="note">{{T.rpNoData}}</view>
+  <view wx:if="{{noData}}" class="note"><button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"></button><text>{{T.rpNoData}}</text></view>
 
+  <block wx:elif="{{done}}">
+    <view class="game-report-bar">
+      <button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"></button>
+      <text>{{lang === 'en' ? 'Game report' : '本局得分记录'}}</text>
+    </view>
+    <score-report words="{{T}}" best="{{best}}" hits="{{hitCount}}" rows="{{rounds}}" total="{{score}}" lang="{{lang}}"></score-report>
+    <button class="game-again" bindtap="onAgain">{{T.rgAgain}}</button>
+  </block>
   <block wx:else>
     <!-- 计分条 -->
     <view class="qbar">
+      <button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"></button>
       <view class="qbar-i">
         <text class="qbar-k">{{T.rpScore}}</text>
         <text class="qbar-v">{{score}}</text>
@@ -42,6 +51,7 @@
     </view>
 
     <!-- 地图：底图是全域高清图（640×640），不放大，避免糊 -->
+  <view class="game-stage">
     <view class="qmap">
       <image class="qmap-img" src="{{image}}" mode="aspectFill" style="{{world}}"></image>
 
@@ -57,18 +67,19 @@
         <text class="qopt-t">{{item.label}}</text>
       </view>
     </view>
+  </view>
 
+  <view class="game-lower">
     <!-- 结果 + 下一步（拇指落点在底部） -->
     <view class="qfoot">
       <view wx:if="{{result}}" class="qres {{result.hit ? 'qres-ok' : 'qres-no'}}">
         <text class="qres-t">{{result.title}}</text>
         <text class="qres-m">{{result.message}}</text>
       </view>
-      <view wx:if="{{done}}" class="qsm">{{summary}}</view>
       <view wx:if="{{phase === 'result' && !done}}" class="qbig qbig-on" bindtap="onNext">{{T.rpNext}}</view>
-      <view wx:if="{{done}}" class="qbig qbig-on" bindtap="onAgain">{{T.rpAgain}}</view>
     </view>
 
     <view class="note">{{T.rpRules}}</view>
+  </view>
   </block>
 </view>

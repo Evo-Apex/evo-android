@@ -155,6 +155,15 @@
 }
 .evo-range { margin-left: auto; }
 .evo-chart { display: block; width: 100%; height: clamp(112px, 32vw, 160px); }
+.evo-chart-plot { position: relative; }
+.evo-chart-trend { position: absolute; inset: 0; pointer-events: none; }
+.evo-chart-slider { position: absolute; inset: 0 auto 0 0; height: 100%; margin: 0; opacity: 0; cursor: crosshair; touch-action: pan-y; appearance: none; }
+.evo-chart-slider::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; }
+.evo-chart-plot:has(:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.evo-chart-match { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 8px; padding: 6px 2px; border-top: 1px solid var(--line); color: var(--ink2); }
+.evo-chart-score { display: block; color: var(--ink); font: 600 1rem/1.3 var(--evo-number); }
+.evo-chart-when { display: block; font-size: var(--fs-min); }
+.evo-chart-delta { margin-inline-start: auto; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .evo-chart-foot { display: flex; justify-content: space-between; margin-top: var(--sp-2); font-size: var(--fs-min); color: var(--ink3); }
 
 /* ---------- 统计数字：3 列 × 2 行 ---------- */

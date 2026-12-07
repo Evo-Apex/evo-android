@@ -80,6 +80,8 @@ Page({
     var self = this;
     var T = this.data.T;
     wx.showActionSheet({
+      title: T.meShare,
+      selectedIndex: prefs.get("shareName", false) ? 0 : 1,
       itemList: [T.meShareName, T.meShareNoName],
       success: function (res) {
         prefs.set("shareName", res.tapIndex === 0);
@@ -94,6 +96,8 @@ Page({
     var T = this.data.T;
     var modes = theme.MODES;
     wx.showActionSheet({
+      title: T.meTheme,
+      selectedIndex: modes.indexOf(theme.getMode()),
       itemList: modes.map(function (m) { return T[THEME_KEYS[m]]; }),
       success: function (res) {
         var t = theme.setMode(modes[res.tapIndex]);
@@ -107,6 +111,8 @@ Page({
     var self = this;
     var langs = ["zh", "en"];
     wx.showActionSheet({
+      title: this.data.T.meLang,
+      selectedIndex: langs.indexOf(this.data.lang),
       itemList: langs.map(function (l) { return LANG_NAMES[l]; }),
       success: function (res) {
         var l = i18n.setLang(langs[res.tapIndex]);

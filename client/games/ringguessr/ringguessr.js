@@ -35,19 +35,21 @@ var TAP_MAX_MS = 350;
 var TUT_SEEN = false;
 
 Page({
+  onBack: function () { wx.navigateBack({ delta: 1 }); },
   data: {
     lang: i18n.getLang(),
     T: i18n.T(i18n.getLang()),
     theme: theme.getTheme(),
 
     noData: false,
+    rounds: [],
+    hitCount: 0,
 
     phase: "guess",        // guess | result
     done: false,
     visible: 1,
     hintTotal: 0,
     pc: false,             // 是否电脑端（微信 PC）
-    bdAcc: "", bdTime: "", bdFormula: "", bdHint: "",          // 本题一共给几个提示圈（界面写「已出现/总共」）
     leftSec: 0,
     leftPct: 100,
     score: 0,
@@ -103,6 +105,11 @@ Page({
         .select("#rgmap")
         .boundingClientRect(function (rect) {
           if (!rect || !rect.width) return;
+          if (self._rect?.width && self._vp && self._rect.width !== rect.width) {
+            var ratio = rect.width / self._rect.width;
+            self._vp.tx *= ratio;
+            self._vp.ty *= ratio;
+          }
           self._rect = rect;
           self.applyVp();          // 尺寸一拿到就按它排版（尺寸变了也只影响缩放基准）
         })
@@ -124,7 +131,7 @@ Page({
     if (l !== this.data.lang) {
       this.setData({ lang: l, T: i18n.T(l) });
       if (this.data.tutStep) this.setTutStep(this.data.tutStep);
-      else if (this._game) this.loadRound(this._i || 0);
+      else if (this._game && this.data.phase === "guess") this.loadRound(this._i || 0);
     }
     var th = theme.getTheme();
     if (th !== this.data.theme) this.setData({ theme: th });
@@ -304,7 +311,7 @@ Page({
 
   endTutorial: function () {
     TUT_SEEN = true;
-    this.setData({ tutStep: 0, tutText: "", confirming: false, score: 0 });
+    this.setData({ tutStep: 0, tutText: "", confirming: false, rounds: [], hitCount: 0, score: 0 });
     this.loadRound(0);
   },
 
@@ -424,38 +431,22 @@ Page({
     return (this._elapsed || 0) + (this._t0r ? Date.now() - this._t0r : 0);
   },
 
-  /** 得分明细的几行文字（精度分、时间系数、口径说明） */
-  breakdown: function (lang, p) {
-    if (!p) return null;
-    return {
-      accText: i18n.t(lang, "rgBdAcc")
-        .replace("{n}", String(p.base))
-        .replace("{p}", String(Math.round(p.acc * 100))),
-      timeText: i18n.t(lang, "rgBdTime")
-        .replace("{s}", String(p.elapsedSec))
-        .replace("{m}", String(Math.round(p.timeMul * 100))),
-      formula: i18n.t(lang, "rgBdFormula")
-        .replace("{a}", String(Math.round(p.acc * 100)))
-        .replace("{t}", String(Math.round(p.timeMul * 100))),
-      hint: i18n.t(lang, "rgBdHint")
-    };
-  },
-
   reveal: function (guess) {
     if (this.data.phase !== "guess") return;
     this.stopTicker();
     var lang = this.data.lang;
     var ms = this.elapsedMs();
-    var bd = this.breakdown(lang, this._lastParts) || {};
     var res = guess
       ? rings.judge(this._q, guess, ms)
       : { score: 0, hit: false, ratio: 0, parts: { acc: 0, base: 0, timeMul: 0, elapsedSec: 0, hit: false } };
     var rv = guess ? rings.resultView(this._q, guess, res, lang) : null;
-    this._lastParts = res.parts;
-    var bd = this.breakdown(lang, res.parts) || {};
     var score = this.data.score + res.score;
 
+    var outcome = !guess ? "rpTimeout" : (res.hit ? "rgHitIn" : "rgHitOut");
     this.setData({
+      hitCount: this.data.hitCount + (res.hit ? 1 : 0),
+      rounds: this.data.rounds.concat({ round: this._i + 1, map: rings.mapName(this._q.map, "zh"), mapEn: rings.mapName(this._q.map, "en"), outcome: outcome, points: res.score }),
+      done: this._i + 1 === this._game.length,
       phase: "result",
       visible: this._hintCount,
       leftSec: 0,
@@ -465,6 +456,10 @@ Page({
       best: Math.max(this.data.best, score),
       result: {
         hit: res.hit,
+        submitted: !!guess,
+        base: res.parts.base,
+        seconds: res.parts.elapsedSec,
+        factor: Math.round(res.parts.timeMul * 100),
         title: !guess
           ? i18n.t(lang, "rgMissShort")
           : i18n.t(lang, res.hit ? "rgHitIn" : "rgHitOut"),
@@ -476,9 +471,6 @@ Page({
         ? i18n.t(lang, "rgErr").replace("{r}", rv.ratioText)
         : i18n.t(lang, "rgMiss"),
       roundScoreText: i18n.t(lang, "rgThisRound").replace("{n}", String(res.score)),
-      // 得分明细：精度分 × 时间系数，逐项列出来玩家才知道为什么分低
-      bdAcc: bd.accText, bdTime: bd.timeText,
-      bdFormula: bd.formula, bdHint: bd.hint
     });
     if (this.data.tutStep) {
       TUT_SEEN = true;
@@ -487,24 +479,15 @@ Page({
   },
 
   onNext: function () {
-    if (this.data.phase !== "result") return;
-    var next = (this._i || 0) + 1;
-    if (next >= this._game.length) {
-      this.setData({
-        done: true,
-        roundText: i18n.t(this.data.lang, "rgDone"),
-        best: Math.max(this.data.best, this.data.score)
-      });
-      return;
-    }
-    this.loadRound(next);
+    if (this.data.phase !== "result" || this.data.done) return;
+    this.loadRound(this._i + 1);
   },
 
   onAgain: function () {
     var game = rings.newGame();
     if (!game.rounds.length) return;
     this._game = game.rounds;
-    this.setData({ score: 0, done: false });
+    this.setData({ score: 0, rounds: [], hitCount: 0, done: false });
     this.loadRound(0);
   },
 
