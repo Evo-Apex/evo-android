@@ -485,7 +485,11 @@
     if (gameMap !== observedGameMap) {
       gameMapObserver.disconnect();
       observedGameMap = gameMap;
-      if (gameMap) gameMapObserver.observe(gameMap);
+      if (gameMap) {
+        gameMapObserver.observe(gameMap);
+        // The stage can recenter the square map without resizing it.
+        gameMapObserver.observe(gameMap.parentElement);
+      }
     }
     const picker = pageRoot.querySelector("dialog.ss-mask");
     if (picker && !picker.open && !picker.inert) {
