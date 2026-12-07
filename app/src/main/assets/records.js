@@ -1,6 +1,24 @@
 (() => {
   let database;
   let storedRows;
+  let ranks;
+
+  function rankConfig() {
+    if (!ranks) {
+      ranks = fetch("/evo-ranks.json").then(response => {
+        if (!response.ok) throw new Error("rank_config");
+        return response.json();
+      }).catch(error => { ranks = null; throw error; });
+    }
+    return ranks;
+  }
+
+  function rankBounds(config) {
+    // Predator shares the Master threshold and has a separate live cutoff.
+    return config.tiers.flatMap(tier => tier.starts
+      ? tier.starts.map((start, index) => [start, tier.name + " " + config.divisions[index]])
+      : tier.name === "Apex 猎杀者" ? [] : [[tier.start, tier.name]]);
+  }
 
   function open() {
     if (!database) {
@@ -69,6 +87,8 @@
     const today = visible.filter((row) => row.ended_at >= S.dayStartText(now));
     switch (event.action) {
       case "status": return base;
+      case "me": return { ...base, wins: S.winCount(visible),
+        peak: S.seasonPeak(visible, [], S.seasonStartText(-new Date().getTimezoneOffset())) };
       case "matches": {
         const mode = S.MODES.includes(event.mode) ? event.mode : null;
         const list = visible.filter((row) => (!mode || row.mode === mode) && (!event.review || row.needs_review)).reverse();
@@ -84,13 +104,20 @@
       case "overview": {
         const range = event.range === "all" ? "all" : "30";
         const inRange = range === "all" ? visible : visible.slice(-30);
-        return { ...base, range, rank: S.rankCard(visible, []), chart: S.rpChart(inRange, [], []),
+        const scored = view.current === "all" ? [] : inRange.filter(row => Number.isInteger(row.rank_score));
+        const bounds = scored.length > 1 ? rankBounds(await rankConfig()) : [];
+        return { ...base, range, rank: S.rankCard(visible, []), chart: S.rpChart(scored, [], bounds),
+          chartRows: scored.map(row => ({ id: row._id, score: row.rank_score, when: row.ended_at, rp: row.rp_delta })),
           range_rp: S.rpSum(inRange), today_rp: S.rpSum(today), today_games: today.length,
           stats: S.groupNumbers(inRange), review_count: reviewCount, legends: S.legendBars(inRange),
           recent: visible.slice(-5).reverse().map(S.rowData) };
       }
-      case "home": return { ...base, name: view.accounts.find((entry) => entry.key === view.current)?.name || names[0],
-        rank: S.rankCard(visible, []), day: S.dayNumbers(today), last: visible.length ? S.rowData(visible.at(-1)) : null };
+      case "home": {
+        const rank = S.rankCard(visible, []);
+        const step = rank?.score == null ? null : S.rankStep(rank.score, rankBounds(await rankConfig()));
+        return { ...base, name: view.accounts.find((entry) => entry.key === view.current)?.name || names[0],
+          rank, step, day: S.dayNumbers(today), last: visible.length ? S.rowData(visible.at(-1)) : null };
+      }
       default: return { ok: false, error: "unsupported" };
     }
   }
@@ -106,8 +133,7 @@
     } catch (_) {
       throw new Error("invalid_csv");
     }
-    const config = await fetch("/evo-ranks.json");
-    const { rows: imported, skipped } = window.paiquanRequire("evo/utils/csv-import.js").parse(text, await config.json());
+    const { rows: imported, skipped } = window.paiquanRequire("evo/utils/csv-import.js").parse(text, await rankConfig());
     const saved = await save(imported).catch(() => { throw new Error("save_error"); });
     return { ...saved, skipped };
   }

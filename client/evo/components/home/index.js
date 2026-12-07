@@ -84,9 +84,6 @@ Component({
 
     onMatch: function (e) {
       wx.navigateTo({ url: "/evo/match/match?id=" + encodeURIComponent(e.currentTarget.dataset.id) });
-    },
-
-    /** 分享按钮：分享由 open-type="share" 交给页面的 onShareAppMessage；这里只拦住点击，别把单局详情也打开 */
-    onShareTap: function () {}
+    }
   }
 });

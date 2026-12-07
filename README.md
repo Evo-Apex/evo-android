@@ -12,7 +12,7 @@ Android 在 `client/` 维护自己的页面、组件和资源，起点为派圈�
 
 输出 APK 在 `app/build/outputs/apk/debug/app-debug.apk`。传到手机后从文件管理器安装，或用 `adb install -r app/build/outputs/apk/debug/app-debug.apk` 覆盖调试包。
 
-发测试包时直接复制 Gradle 生成的 APK。Android 要求安装包中的 `resources.arsc` 保持未压缩并按 4 字节对齐。
+发布时直接上传 Gradle 生成的 APK，或复制后重命名。用 Gradle 重新构建每次源码改动，避免解包后重新压缩。Android 要求安装包中的 `resources.arsc` 保持未压缩并按 4 字节对齐。发布前用上一版覆盖安装，确认桌面能显示 EVO 图标并正常启动。
 
 ## 导入战绩
 

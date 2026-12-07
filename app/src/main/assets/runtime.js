@@ -2,14 +2,13 @@
 (() => {
   const config = window.miniProgram;
   const pageRoot = document.querySelector("#page");
-  const toolbar = document.querySelector("#toolbar");
+  const backButton = document.querySelector("#back");
   const tabbar = document.querySelector("#tabs");
   const modal = document.querySelector("#modal");
   const message = document.querySelector("#message");
   const modules = {};
   const definitions = {};
   const tabPages = new Map();
-  const expressions = new Map();
   const media = matchMedia("(prefers-color-scheme: dark)");
   const stack = [];
   const callbacks = new WeakMap();
@@ -41,13 +40,7 @@
   function expression(source, scope) {
     const code = source.trim().replace(/^\{\{|\}\}$/g, "").trim();
     try {
-      let evaluate = expressions.get(code);
-      if (!evaluate) {
-        // WXML comes from the pinned build input. Runtime data is passed as scope.
-        evaluate = new Function("scope", "with (scope) { return (" + code + "); }");
-        expressions.set(code, evaluate);
-      }
-      return evaluate(scope);
+      return window.miniExpressions.get(code)(scope);
     } catch {
       return undefined;
     }
@@ -138,6 +131,7 @@
 
   function hide(instance, unload) {
     if (!instance) return;
+    if (pageRoot.wxOwner === instance) instance.scrollTop = window.scrollY;
     invoke(instance, "onHide");
     for (const child of instance.parts.values()) {
       child.pageLifetimes?.hide?.call(child);
@@ -151,6 +145,25 @@
     invoke(instance, "onShow");
     for (const child of instance.parts.values()) child.pageLifetimes?.show?.call(child);
     if (first) requestAnimationFrame(() => invoke(instance, "onReady"));
+  }
+
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  function changePage(commit, direction) {
+    if (!direction || reducedMotion.matches) {
+      commit();
+      return;
+    }
+    document.documentElement.dataset.navigation = direction;
+    if (document.startViewTransition) {
+      document.startViewTransition(() => {
+        commit();
+        queued = false;
+        render();
+      });
+    } else {
+      commit();
+      pageRoot.animate([{ opacity: .75 }, { opacity: 1 }], { duration: 160 });
+    }
   }
 
   function navigate(url, tab = false) {
@@ -179,19 +192,9 @@
       }
       stack.push(instance);
       if (first) invoke(instance, "onLoad", instance.options);
-      scrollTo(0, 0);
       show(instance, first);
     };
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduceMotion && document.startViewTransition && previous) {
-      document.startViewTransition(() => {
-        commit();
-        queued = false;
-        render();
-      });
-    } else {
-      commit();
-    }
+    changePage(commit, previous && (tab ? "tab" : "forward"));
     return true;
   }
 
@@ -199,19 +202,9 @@
     if (stack.length < 2) return false;
     const commit = () => {
       while (delta-- > 0 && stack.length > 1) hide(stack.pop(), true);
-      scrollTo(0, 0);
       show(stack.at(-1), false);
     };
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduceMotion && document.startViewTransition) {
-      document.startViewTransition(() => {
-        commit();
-        queued = false;
-        render();
-      });
-    } else {
-      commit();
-    }
+    changePage(commit, "back");
     return true;
   }
 
@@ -280,9 +273,9 @@
         data[attr] = raw;
       }
       if (name === "style" && raw) {
-        node.style.cssText = String(raw).replace(/(-?\d*\.?\d+)rpx\b/g, (_, n) => (Number(n) / 7.5) + "vw");
+        node.style.cssText = String(raw).replace(/(-?\d*\.?\d+)rpx\b/g, (_, n) => `calc(${n} * var(--evo-rpx, 0.5px))`);
       }
-      if (["id", "class", "placeholder", "maxlength", "width", "height"].includes(name) && raw != null) {
+      if ((name.startsWith("aria-") || ["id", "class", "role", "placeholder", "maxlength", "width", "height", "min", "max", "step"].includes(name)) && raw != null) {
         node.setAttribute(name, raw);
       }
       if (name === "hidden" || name === "disabled") node.toggleAttribute(name, Boolean(raw));
@@ -298,8 +291,8 @@
       node.style[active] = "auto";
     }
     if (tag === "input") {
+      node.type = ["range", "number", "search"].includes(parsed.type) ? parsed.type : "text";
       node.value = parsed.value ?? "";
-      node.type = parsed.type === "number" ? "number" : "text";
     }
     if (tag === "picker") {
       for (const [index, option] of (Array.isArray(parsed.range) ? parsed.range : []).entries()) {
@@ -315,7 +308,11 @@
     if (Object.keys(handlers).some((event) => event.startsWith("touch"))) node.dataset.touch = "";
     if (parsed["aria-label"]) node.setAttribute("aria-label", parsed["aria-label"]);
     if (parsed["open-type"] === "share") handlers.share = true;
-    if ((handlers.tap || handlers.share) && !["a", "button", "input", "select"].includes(tagName)) {
+    if ((handlers.tap || handlers.share) && handlers.tap?.method !== "noop" &&
+        !node.matches(".nx-mask, .ss-mask, [data-touch], [disabled], .whub-off, .btn-disabled")) {
+      node.dataset.motionPress = "";
+    }
+    if ((handlers.tap || handlers.share) && !parsed.role && !["a", "button", "input", "select", "dialog"].includes(tagName)) {
       node.setAttribute("role", "button");
       if (!parsed.disabled) node.tabIndex = 0;
       else node.setAttribute("aria-disabled", "true");
@@ -376,20 +373,6 @@
     wrapper.wxKey = key;
     const accountLoading = route === "evo/components/devices/index" && child.data.state === "loading";
     if (!accountLoading) wrapper.append(...children(definition.tree, child.data, child, key));
-    if (child._raw?.snapshot && route === "pro/components/season/index") {
-      const summary = wrapper.querySelector(".ss-season");
-      if (summary) {
-        const heading = summary.querySelector(".ss-t");
-        heading.textContent = child.data.lang === "en" ? "Bundled event records" : "内置赛事记录";
-        for (const node of summary.querySelectorAll(".ss-track, .ss-track-l, .ss-legend, .ss-next")) node.hidden = true;
-      }
-      const recent = wrapper.querySelector(".ss-list")?.closest(".ss-card");
-      if (recent) recent.hidden = true;
-      for (const row of wrapper.querySelectorAll(".ss-st")) {
-        const value = row.querySelector(".ss-st-w");
-        if (value?.textContent.trim() === child.data.T.seasonTbd) value.hidden = true;
-      }
-    }
     wrapper.wxComponent = child;
     if (first) {
       requestAnimationFrame(() => {
@@ -416,6 +399,7 @@
     }
     for (const attr of [...target.attributes]) {
       if (target.tagName === "CANVAS" && ["width", "height", "style"].includes(attr.name)) continue;
+      if (target.tagName === "DIALOG" && attr.name === "open") continue;
       if (!next.hasAttribute(attr.name)) target.removeAttribute(attr.name);
     }
     for (const attr of next.attributes) {
@@ -425,6 +409,25 @@
     if (next.wxComponent) next.wxComponent.element = target;
     if (target.tagName !== "CANVAS") reconcile(target, [...next.childNodes]);
     if (["INPUT", "SELECT"].includes(target.tagName) && target.value !== next.value) target.value = next.value;
+  }
+
+  // Keep a closing sheet in place for its exit. A rapid reopen reuses the
+  // keyed node and cancels removal, so the new picker retains its focus.
+  const closingSheets = new WeakMap();
+  function removeNode(node) {
+    if (!node.matches?.(".ss-mask, .nx-mask") || reducedMotion.matches) {
+      node.remove();
+      return;
+    }
+    if (closingSheets.has(node)) return;
+    node.inert = true;
+    node.dataset.retiring = "";
+    const exit = getComputedStyle(node).getPropertyValue("--motion-exit");
+    const timer = setTimeout(() => {
+      node.remove();
+      closingSheets.delete(node);
+    }, parseFloat(exit) || 140);
+    closingSheets.set(node, timer);
   }
 
   function reconcile(parent, expected) {
@@ -437,6 +440,10 @@
       const matches = previous?.nodeName === next.nodeName;
       const node = matches ? previous : next;
       if (matches) {
+        if (closingSheets.has(node)) {
+          clearTimeout(closingSheets.get(node));
+          closingSheets.delete(node);
+        }
         update(node, next);
         existing.delete(next.wxKey);
       } else if (next.wxComponent) {
@@ -445,12 +452,18 @@
       if (node !== position) parent.insertBefore(node, position);
       position = node.nextSibling;
     }
-    for (const old of existing.values()) old.remove();
+    for (const old of existing.values()) removeNode(old);
     // New groups already have their children attached by the renderer.
     for (const component of parent.querySelectorAll("wx-component")) {
       if (component.wxComponent) component.wxComponent.element = component;
     }
   }
+
+  let observedGameMap;
+  const gameMapObserver = new ResizeObserver(() => {
+    const owner = stack.at(-1);
+    if (owner?.route === "games/ringguessr/ringguessr") owner.measure();
+  });
 
   function render() {
     const owner = stack.at(-1);
@@ -462,21 +475,31 @@
     });
     const combined = page.style + "\n" + styles.join("\n");
     if (localStyle.textContent !== combined) localStyle.textContent = combined;
-    if (pageRoot.wxOwner !== owner) {
+    const changedPage = pageRoot.wxOwner !== owner;
+    if (changedPage) {
       pageRoot.replaceChildren();
       pageRoot.wxOwner = owner;
     }
-    const data = owner.route === "pages/home/home"
-      ? { ...owner.data, subline: owner.data.subline.replace(/^\s*·\s*/, "") }
-      : owner.data;
-    reconcile(pageRoot, children(page.tree, data, owner, owner.route));
+    reconcile(pageRoot, children(page.tree, owner.data, owner, owner.route));
+    const gameMap = owner.route === "games/ringguessr/ringguessr" && pageRoot.querySelector("#rgmap");
+    if (gameMap !== observedGameMap) {
+      gameMapObserver.disconnect();
+      observedGameMap = gameMap;
+      if (gameMap) gameMapObserver.observe(gameMap);
+    }
+    const picker = pageRoot.querySelector("dialog.ss-mask");
+    if (picker && !picker.open && !picker.inert) {
+      picker.oncancel = event => { event.preventDefault(); closeTeamPicker(); };
+      picker.showModal();
+    }
     window.showEvoImport(owner, pageRoot);
     const tabs = config.tabs.some(({ pagePath }) => pagePath === owner.route);
     tabbar.hidden = !tabs;
     pageRoot.classList.toggle("with-tabs", tabs);
-    toolbar.hidden = tabs || page.config.navigationStyle === "custom";
-    document.querySelector("#title").textContent = owner.navTitle || page.config.navigationBarTitleText || "";
-    if (owner.navTitle) document.title = owner.navTitle;
+    backButton.hidden = tabs || stack.length < 2 || owner.route.startsWith("games/");
+    if (changedPage) window.scrollTo(0, owner.scrollTop || 0);
+    document.title = owner.navTitle || page.config.navigationBarTitleText || "EVO";
+    pageRoot.setAttribute("aria-label", document.title);
     const theme = owner.data.theme || load("utils/theme.js").getTheme();
     const root = document.documentElement;
     if (root.dataset.theme !== theme) {
@@ -485,7 +508,8 @@
     }
     const english = owner.data.lang === "en";
     root.lang = english ? "en" : "zh-Hans";
-    document.querySelector("#back").setAttribute("aria-label", english ? "Back" : "返回");
+    backButton.setAttribute("aria-label", english ? "Back" : "返回");
+    if (owner.data.proExpand) positionPlayerList();
     tabbar.setAttribute("aria-label", english ? "Navigation" : "导航");
     for (const [index, definition] of config.tabs.entries()) {
       const button = tabbar.children[index];
@@ -552,22 +576,35 @@
     if (options.duration !== 0) toastTimer = setTimeout(() => { message.hidden = true; }, options.duration || 1800);
   }
 
-  function choose(title, text, items, callback, cancel, sheet = false) {
+  function choose(title, text, items, callback, cancel, sheet = false, selectedIndex) {
     if (modal.open) modal.close();
     modal.toggleAttribute("data-sheet", sheet);
     const heading = document.createElement("h3");
+    heading.id = "dialog-title";
     heading.textContent = title;
+    modal.setAttribute("aria-labelledby", heading.id);
     const body = document.createElement("p");
     body.textContent = text;
     const buttons = document.createElement("footer");
     for (const [index, label] of items.entries()) {
       const button = document.createElement("button");
       button.textContent = label;
+      if (index === selectedIndex) button.setAttribute("aria-current", "true");
       button.onclick = () => { modal.close(); callback(index); };
       buttons.append(button);
     }
+    if (sheet) {
+      const dismiss = document.createElement("button");
+      dismiss.className = "sheet-cancel";
+      dismiss.textContent = document.documentElement.lang === "en" ? "Cancel" : "取消";
+      dismiss.onclick = () => { modal.close(); cancel?.(); };
+      buttons.append(dismiss);
+    }
     modal.oncancel = () => cancel?.();
-    modal.replaceChildren(heading, body, buttons);
+    const handle = document.createElement("div");
+    handle.className = "sheet-handle";
+    handle.setAttribute("aria-hidden", "true");
+    modal.replaceChildren(...(sheet ? [handle] : []), heading, ...(text ? [body] : []), buttons);
     modal.showModal();
   }
 
@@ -579,7 +616,77 @@
 
   window.getApp = () => app;
   window.getCurrentPages = () => stack;
-  window.androidBack = () => modal.open ? (modal.close(), true) : back();
+  function closeTeamPicker() {
+    const season = stack.at(-1)?.selectComponent("#season");
+    if (!season?.data.picking) return false;
+    season.onPickClose();
+    return true;
+  }
+  function positionPlayerList() {
+    const list = pageRoot.querySelector(".prolist");
+    if (!list) return;
+    const anchor = list.parentElement.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const top = viewport?.offsetTop || 0;
+    const bottom = Math.min(top + (viewport?.height || innerHeight), tabbar.getBoundingClientRect().top);
+    const above = anchor.top - top - 12;
+    const below = bottom - anchor.bottom - 12;
+    const up = below < 200 && above > below;
+    list.classList.toggle("prolist-above", up);
+    list.style.maxHeight = Math.max(0, Math.min(340, up ? above : below)) + "px";
+  }
+  function dismissPlayerList(restoreFocus) {
+    const owner = stack.at(-1);
+    if (!owner?.data.proExpand) return false;
+    owner.onProToggle();
+    if (restoreFocus) pageRoot.querySelector(".proswitch")?.focus({ preventScroll: true });
+    return true;
+  }
+  document.addEventListener("pointerdown", event => {
+    if (!event.target.closest(".pro-anchor")) dismissPlayerList(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && dismissPlayerList(true)) event.preventDefault();
+  });
+  pageRoot.addEventListener("click", event => {
+    if (event.target.closest(".proitem")) pageRoot.querySelector(".proswitch")?.focus({ preventScroll: true });
+  });
+  for (const target of [window, window.visualViewport].filter(Boolean)) {
+    for (const type of ["resize", "scroll"]) target.addEventListener(type, () => {
+      if (stack.at(-1)?.data.proExpand) positionPlayerList();
+    }, { passive: true });
+  }
+  window.androidBack = () => {
+    if (pageRoot.querySelector("[data-retiring]")) return true;
+    if (modal.open) {
+      modal.oncancel?.();
+      modal.close();
+      return true;
+    }
+    if (closeTeamPicker() || dismissPlayerList(true)) return true;
+    const page = stack.at(-1);
+    if (page?.route === "pro/event/event" && page.data.openTeam) {
+      page.onCloseTeam();
+      return true;
+    }
+    if (page?.route === "games/ringguessr/ringguessr" && page.data.tutStep) {
+      page.onTutSkip();
+      return true;
+    }
+    if (page?.data.panelOpen && page.onTogglePanel) {
+      page.onTogglePanel();
+      return true;
+    }
+    return back();
+  };
+  modal.addEventListener("click", event => {
+    if (event.target !== modal) return;
+    const rect = modal.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+      modal.oncancel?.();
+      modal.close();
+    }
+  });
   window.wx = {
     cloud: {
       init() {},
@@ -599,8 +706,8 @@
     getWindowInfo: windowInfo,
     getSystemInfoSync: windowInfo,
     getMenuButtonBoundingClientRect: () => ({ left: innerWidth - 12, right: innerWidth - 12, top: 0, bottom: 0, height: 0, width: 0 }),
-    getAppBaseInfo: () => ({ theme: media.matches ? "dark" : "light" }),
-    getAccountInfoSync: () => ({ miniProgram: { envVersion: "develop" } }),
+    getAppBaseInfo: () => ({ theme: systemTheme() }),
+    getAccountInfoSync: () => ({ miniProgram: { envVersion: "develop", version: window.PaiquanAndroid?.getVersionName?.() } }),
     onThemeChange: (listener) => themeListeners.push(listener),
     setNavigationBarTitle({ title }) { const page = stack.at(-1); if (page) page.navTitle = title; flush(); },
     setNavigationBarColor() {},
@@ -622,19 +729,25 @@
       choose(options.title, options.content, labels, done, () => done(-1));
     },
     showActionSheet(options) {
-      choose("", "", options.itemList, (tapIndex) => options.success?.({ tapIndex }), options.fail, true);
+      choose(options.title || (document.documentElement.lang === "en" ? "Options" : "选项"), "",
+        options.itemList,
+        (tapIndex) => { const result = { tapIndex }; options.success?.(result); options.complete?.(result); },
+        () => { const result = { errMsg: "showActionSheet:fail cancel" }; options.fail?.(result); options.complete?.(result); },
+        true, options.selectedIndex);
     },
     importEvoRecords: window.chooseEvoImport,
     vibrateShort() { navigator.vibrate?.(18); },
   };
 
-  document.querySelector("#back").onclick = () => back();
+  backButton.onclick = () => window.androidBack();
   for (const tab of config.tabs) {
     const button = document.createElement("button");
-    const icon = document.createElement("img");
-    icon.className = "tab-icon";
-    icon.alt = "";
-    icon.src = asset("/" + tab.iconPath, tab.pagePath);
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const glyph = document.createElementNS(icon.namespaceURI, "use");
+    glyph.setAttribute("href", "#" + tab.iconPath.split("/").pop().replace(/\.png$/, ""));
+    icon.setAttribute("class", "tab-icon");
+    icon.setAttribute("aria-hidden", "true");
+    icon.append(glyph);
     const label = document.createElement("span");
     button.append(icon, label);
     button.onclick = () => navigate("/" + tab.pagePath, true);
@@ -642,7 +755,12 @@
   }
   const clearPress = () => tabbar.removeAttribute("data-pressed");
   tabbar.addEventListener("pointerdown", () => tabbar.setAttribute("data-pressed", ""), { passive: true });
-  for (const e of ["pointerup", "pointercancel", "pointerleave"]) tabbar.addEventListener(e, clearPress, { passive: true });
+  for (const event of ["pointerup", "pointercancel", "pointerleave", "touchend", "touchcancel", "click"]) {
+    tabbar.addEventListener(event, clearPress, { passive: true });
+  }
+  for (const event of ["pointerup", "touchend"]) {
+    window.addEventListener(event, clearPress, { capture: true, passive: true });
+  }
 
   for (const [dom, type] of Object.entries({
     click: "tap", change: "change", input: "input", touchstart: "touchstart",
@@ -656,16 +774,16 @@
       if (!event.repeat) event.target.click();
     } else if (event.key === "Enter") dispatch(event, "confirm");
   });
-  media.addEventListener("change", () => {
-    for (const listener of themeListeners) listener({ theme: media.matches ? "dark" : "light" });
-  });
+  function systemTheme() {
+    return (window.PaiquanAndroid?.isSystemDark?.() ?? media.matches) ? "dark" : "light";
+  }
+  window.onEvoSystemTheme = () => {
+    for (const listener of themeListeners) listener({ theme: systemTheme() });
+  };
+  media.addEventListener("change", window.onEvoSystemTheme);
   window.paiquanRequire = load;
   const prefs = load("utils/prefs.js");
   if (prefs.get("theme", null) === null) prefs.set("theme", "dark");
-  const homeView = load("utils/home.js");
-  const heroCard = homeView.heroCard;
-  homeView.heroCard = (mode, lang) => ({ ...heroCard(mode, lang), image: mode.image });
-  homeView.greeting = () => "";
   const statsView = load("evo/utils/view.js");
   const originalError = statsView.errText;
   statsView.errText = (code, words) => code === "local_read"
@@ -675,7 +793,7 @@
   app?.onLaunch?.();
   const importing = location.hash === "#import";
   if (importing) history.replaceState(null, "", location.pathname);
-  navigate("/" + (importing ? "pages/predator/predator" : config.tabs[0].pagePath), true);
+  navigate("/" + (importing ? "pages/predator/predator" : config.pages[0]), true);
   if (importing) stack.at(-1).setData({ seg: "mine" });
   const notice = sessionStorage.getItem("evo-import-result");
   if (notice) {

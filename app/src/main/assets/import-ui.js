@@ -15,7 +15,6 @@
     save: "Could not save matches on this device. Check the available storage and try again.",
     failed: "Could not import matches. Reopen Evo and try again.",
     history: "Could not read local matches. Reopen Evo and try again.",
-    total: (n) => n + " imported matches",
     done: ({ added, existing, skipped }) =>
       added + " added · " + existing + " existing" + (skipped ? " · " + skipped + " invalid" : ""),
   } : {
@@ -32,12 +31,11 @@
     save: "无法保存战绩。请检查手机剩余存储空间后重试。",
     failed: "导入失败。请重新打开 Evo 后重试。",
     history: "无法读取本机战绩。请重新打开 Evo 后重试。",
-    total: (n) => "已导入 " + n + " 局战绩",
     done: ({ added, existing, skipped }) =>
       "新增 " + added + " 局 · 已有 " + existing + " 局" + (skipped ? " · 跳过 " + skipped + " 行" : ""),
   };
 
-  window.chooseEvoImport = () => {
+  function importCsv() {
     if (busy) return;
     if (!window.PaiquanAndroid?.chooseRecordFile) {
       window.wx.showToast({ title: words().failed });
@@ -45,6 +43,23 @@
     }
     busy = true;
     window.PaiquanAndroid.chooseRecordFile();
+  }
+
+  function scanCode() {
+    if (busy) return;
+    if (!window.PaiquanAndroid?.scanRecordCode) {
+      window.onEvoImport("camera_error");
+      return;
+    }
+    busy = true;
+    window.PaiquanAndroid.scanRecordCode(window.paiquanRequire("utils/i18n.js").getLang() === "en");
+  }
+
+  window.chooseEvoImport = () => {
+    if (busy) return;
+    const copy = words();
+    window.wx.showActionSheet({ title: copy.title, itemList: [copy.scan, copy.action],
+      success: ({ tapIndex }) => tapIndex === 0 ? scanCode() : importCsv() });
   };
 
   window.onEvoImport = async (status) => {
@@ -93,8 +108,6 @@
     panel.id = "paiquan-link";
     panel.className = "paiquan-profile";
     panel.dataset.lang = page.data.lang;
-    const title = document.createElement("h1");
-    title.textContent = copy.page;
     const card = document.createElement("section");
     card.className = "paiquan-link";
     const icon = document.createElement("img");
@@ -117,27 +130,34 @@
     scan.className = "paiquan-link-button paiquan-link-primary";
     scan.textContent = copy.scan;
     scan.setAttribute("aria-describedby", status.id);
-    scan.onclick = () => {
-      if (busy) return;
-      if (!window.PaiquanAndroid?.scanRecordCode) {
-        window.onEvoImport("camera_error");
-        return;
-      }
-      busy = true;
-      window.PaiquanAndroid.scanRecordCode(page.data.lang === "en");
-    };
+    scan.onclick = scanCode;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "paiquan-link-button";
     button.textContent = copy.action;
     button.setAttribute("aria-describedby", status.id);
-    button.onclick = window.chooseEvoImport;
+    button.onclick = importCsv;
     actions.append(scan, button);
     card.append(icon, heading, status, actions);
-    panel.append(title, card);
+    panel.append(card);
     parent.prepend(panel);
-    window.evoRecords.rows().then((matches) => {
-      if (matches.length && status.isConnected && !busy) status.textContent = copy.total(matches.length);
+    window.evoRecords.query({ action: "me", account: "all" }).then(({ total, wins, peak }) => {
+      if (!total || !panel.isConnected) return;
+      const t = window.paiquanRequire("utils/i18n.js").T(page.data.lang);
+      const view = window.paiquanRequire("evo/utils/view.js");
+      const summary = document.createElement("dl");
+      summary.className = "profile-metrics";
+      for (const [label, value] of [[t.meStatMatches, total], [t.meStatWins, wins],
+        [t.meStatPeak, peak ? view.tierName(peak.tier, peak.division, t) : "—"]]) {
+        const column = document.createElement("div");
+        const term = document.createElement("dt");
+        const detail = document.createElement("dd");
+        term.textContent = label;
+        detail.textContent = value;
+        column.append(term, detail);
+        summary.append(column);
+      }
+      panel.insertBefore(summary, card);
     }).catch(() => { if (status.isConnected && !busy) status.textContent = copy.history; });
   };
 })();

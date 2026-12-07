@@ -9,32 +9,7 @@
 -->
 <view class="wrap theme-{{theme}}" data-lang="{{lang}}">
 
-  <!-- 自定义导航栏：⚙ 常驻左上角，和地图页 / 比赛页一模一样 -->
-  <view class="navbar" style="padding-top: {{navTop}}px; height: {{navH}}px;">
-    <view class="navbtn navbtn-settings {{panelOpen ? 'navbtn-on' : ''}}" bindtap="onTogglePanel" aria-label="{{T.navSettings}}"></view>
-    <text class="navtitle">{{T.navGames}}</text>
-    <view class="navspace" style="width: {{navRight}}px;"></view>
-  </view>
 
-  <!-- 设置面板：这一页只有语言和主题 -->
-  <view wx:if="{{panelOpen}}" class="panel">
-    <view class="panel-t">{{T.panelLang}}</view>
-    <view class="panel-row">
-      <view class="langsw">
-        <view class="langsw-i langsw-l {{lang === 'zh' ? 'langsw-on' : ''}}" data-l="zh" bindtap="onLang">中文</view>
-        <view class="langsw-i langsw-r {{lang === 'en' ? 'langsw-on' : ''}}" data-l="en" bindtap="onLang">EN</view>
-      </view>
-    </view>
-    <view class="panel-t">{{T.panelTheme}}</view>
-    <view class="panel-row">
-      <view class="langsw">
-        <view class="langsw-i langsw-l {{theme === 'dark' ? 'langsw-on' : ''}}" data-t="dark" bindtap="onTheme">{{T.themeDark}}</view>
-        <view class="langsw-i langsw-r {{theme === 'light' ? 'langsw-on' : ''}}" data-t="light" bindtap="onTheme">{{T.themeLight}}</view>
-      </view>
-    </view>
-  </view>
-
-  <view class="gintro">{{T.gamesIntro}}</view>
 
   <!-- 入口 1：猜圈练习 -->
   <view class="gcard" data-p="ringguessr" bindtap="onOpen">

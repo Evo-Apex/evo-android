@@ -287,7 +287,7 @@ var DICT = {
     homePromptB: "主队参加的比赛会在比赛页上标红，随时可以换。",
     homePick: "选主队",
     homePickTitle: "选一支主队",
-    homePickBody: "主队参加的比赛和日期会在比赛页上标红。随时可以换，也可以不选。",
+    homePickBody: "选择主队后，比赛页会标出它参加的赛事。",
     homePickSearch: "搜索战队",
     homePickAka: "曾用名 {n}",
     homePickAlt: "又名 {n}",
@@ -381,7 +381,7 @@ var DICT = {
   rgLandscapeTip: "把手机横过来，地图会更大。小程序不能自己转屏，需要你手动旋转。",
   rgBdFormula: "计算：1000 × 精度 {a}% × 时间 {t}%",
   rgBdHint: "前 5 秒交卷不打折，之后逐秒递减，20 秒时打 55 折。",
-    rgBest: "本次练习最好成绩",
+    rgBest: "本次最佳",
     rgShowEnds: "提示：最终圈可能落点",
     rgConfirm: "就这里",
     rgAsk: "拖动地图，把红点对准下一个圈会收的位置",
@@ -446,7 +446,7 @@ var DICT = {
     rpTitle: "圈型速判",
     rpNoData: "圈数据没打进包（rings_data.js / match_rings_data.js 缺失），这个玩法出不了题。",
     rpScore: "本局得分",
-    rpBest: "本次最好成绩",
+    rpBest: "本次最佳",
     rpRound: "第 {n} / {m} 题",
     rpAsk: "下个圈的圈心在哪？",
     rpLeft: "剩余",
@@ -1093,7 +1093,7 @@ var DICT = {
     homePromptB: "Events your team plays in are highlighted in red. You can change it any time.",
     homePick: "Pick",
     homePickTitle: "Pick your team",
-    homePickBody: "Events and dates your team plays in are highlighted on the matches page. Change it any time, or skip it.",
+    homePickBody: "Choose a team to highlight its events on the matches page.",
     homePickSearch: "Search teams",
     homePickAka: "formerly {n}",
     homePickAlt: "aka {n}",
@@ -1744,7 +1744,7 @@ function season(text, lang) {
 // 第 4 项 2026-10-16 从「战绩」换成「猜圈」小游戏，2026-10 又从「猜圈」
 // 扩成「小游戏」分类（猜圈练习 + 轮盘都在里面）。
 // 2026-10-27 第 2 项改叫「战绩」，加了第 5 项「我的」（Evo 绑定）；第 1 项从「地图」换成「首页」（地图页成了首页里点进去的子页面）。
-var TAB_KEYS = ["tabHome", "tabPredator", "tabMatches", "tabGames", "tabMe"];
+var TAB_KEYS = ["tabPredator", "tabMatches", "tabHome", "tabGames", "tabMe"];
 
 /**
  * 把语言应用到原生外壳。

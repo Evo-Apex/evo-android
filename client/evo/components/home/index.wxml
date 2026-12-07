@@ -4,16 +4,16 @@
   <view wx:if="{{state === 'loading'}}" class="hcard evo-hm-skel"></view>
 
   <!-- 没绑定电脑：说清楚这是什么、三步怎么绑 -->
-  <view wx:elif="{{state === 'unbound'}}" class="hcard">
+  <view wx:elif="{{state === 'unbound'}}" class="hcard home-import">
     <view class="evo-hm-head">
-      <image class="evo-hm-ic" src="/evo/assets/link-pc.svg" mode="aspectFit"></image>
+      <view class="evo-hm-ic home-import-icon" aria-hidden="true"></view>
       <view class="evo-grow">
         <text class="evo-hm-title">{{lang === 'en' ? 'Your match records' : '我的战绩'}}</text>
-        <text class="evo-hm-body">{{lang === 'en' ? 'Import a CSV from Evo to see your recent matches.' : '导入电脑版 Evo 的 CSV，查看最近对局。'}}</text>
+        <text class="evo-hm-body">{{lang === 'en' ? 'Import from Evo on your computer to see your rank and recent matches.' : '从电脑版 Evo 导入，查看段位与最近对局。'}}</text>
       </view>
     </view>
     <view class="evo-hm-btns">
-      <view class="evo-hm-scan" hover-class="hpressed" bindtap="onScan">{{lang === 'en' ? 'Import CSV' : '导入 CSV'}}</view>
+      <view class="evo-hm-scan" hover-class="hpressed" bindtap="onScan">{{lang === 'en' ? 'Import matches' : '导入战绩'}}</view>
     </view>
   </view>
 
@@ -24,67 +24,69 @@
   </view>
 
   <block wx:elif="{{state === 'ready'}}">
-    <!-- 我的段位：点进「战绩」看完整的走势和对局 -->
-    <view class="hcard" hover-class="hpressed" bindtap="onStats">
-      <view class="evo-hm-row">
-        <text class="evo-hm-k">{{T.evoMyRank}}</text>
-        <view wx:if="{{v.synced}}" class="evo-hm-sync"><view class="evo-hm-dot"></view><text>{{v.synced}}</text></view>
-      </view>
-      <view class="evo-hm-rank">
-        <block wx:if="{{v.rank}}">
-          <view wx:if="{{v.rank.hasEmblem}}" class="evo-hm-emblem">
-            <image class="evo-hm-emblem-img" src="{{v.rank.emblem}}" mode="aspectFit"></image>
-            <text wx:if="{{v.rank.division}}" class="evo-hm-numeral" style="left: {{v.rank.plateLeft}}%; top: {{v.rank.plateTop}}%; font-size: {{v.rank.plateFont}}rpx;">{{v.rank.division}}</text>
+    <view class="hsec">
+      <text class="hsec-t">{{T.segMine}}</text>
+      <view class="hsec-link" bindtap="onStats">{{T.evoSeeAll}} ›</view>
+    </view>
+    <view class="hcard home-rank">
+      <view class="rank-overview" hover-class="hpressed" bindtap="onStats">
+        <view class="evo-hm-row">
+          <text class="evo-hm-k">{{T.evoMyRank}}</text>
+          <view wx:if="{{v.synced}}" class="evo-hm-sync"><view class="evo-hm-dot"></view><text>{{v.synced}}</text></view>
+        </view>
+        <view class="evo-hm-rank">
+          <block wx:if="{{v.rank}}">
+            <view wx:if="{{v.rank.hasEmblem}}" class="evo-hm-emblem">
+              <image class="evo-hm-emblem-img" src="{{v.rank.emblem}}" mode="aspectFit"></image>
+              <text wx:if="{{v.rank.division}}" class="evo-hm-numeral" style="left: {{v.rank.plateLeft}}%; top: {{v.rank.plateTop}}%; font-size: {{v.rank.plateFont}}rpx;">{{v.rank.division}}</text>
+            </view>
+            <view wx:else class="evo-hm-letter">{{v.rank.letter}}</view>
+            <view class="evo-grow">
+              <text class="evo-hm-tier">{{v.rank.name}}</text>
+              <view wx:if="{{v.rank.score || v.rank.progress}}" class="evo-hm-num"><text class="evo-hm-big">{{v.rank.score || v.rank.progress}}</text><text class="evo-hm-unit">RP</text></view>
+              <text wx:if="{{v.rank.score && v.rank.progress && v.rank.division}}" class="evo-hm-division">{{lang === 'en' ? 'This division' : '本段进度'}} · {{v.rank.progress}} RP</text>
+            </view>
+          </block>
+          <text wx:else class="evo-grow evo-dim">{{T.evoRankNone}}</text>
+          <view class="evo-hm-today">
+            <text class="evo-hm-k">{{T.evoTodayRp}}</text>
+            <text class="evo-hm-big evo-rp-{{v.todayRpCls}}">{{v.todayRp}}</text>
           </view>
-          <view wx:else class="evo-hm-letter">{{v.rank.letter}}</view>
-          <view class="evo-grow">
-            <text class="evo-hm-tier">{{v.rank.name}}</text>
-            <view wx:if="{{v.rank.progress}}" class="evo-hm-num"><text class="evo-hm-big">{{v.rank.progress}}</text><text class="evo-hm-unit">RP</text></view>
+        </view>
+        <block wx:if="{{v.step}}">
+          <view class="hbar"><view class="hbar-in evo-hm-prog" style="width: {{v.step.pct}}%;"></view></view>
+          <view class="evo-hm-row evo-hm-steprow">
+            <text>{{v.rank.name}}</text>
+            <text>{{v.step.gap.pre}}<text class="evo-hm-strong">{{v.step.gap.n}}</text>{{v.step.gap.post}}</text>
           </view>
         </block>
-        <text wx:else class="evo-grow evo-dim">{{T.evoRankNone}}</text>
-        <view class="evo-hm-today">
-          <text class="evo-hm-k">{{T.evoTodayShort}}</text>
-          <text class="evo-hm-big evo-rp-{{v.todayRpCls}}">{{v.todayRp}}</text>
-        </view>
-      </view>
-      <block wx:if="{{v.step}}">
-        <view class="hbar"><view class="hbar-in evo-hm-prog" style="width: {{v.step.pct}}%;"></view></view>
-        <view class="evo-hm-row evo-hm-steprow">
-          <text>{{v.rank.name}}</text>
-          <text>{{v.step.gap.pre}}<text class="evo-hm-strong">{{v.step.gap.n}}</text>{{v.step.gap.post}}</text>
-        </view>
-      </block>
-    </view>
-
-    <view class="hpair">
-      <!-- 今日：局数、场均名次、击杀和伤害的总数（有一局没读到总数就是"—"） -->
-      <view class="hcard {{v.last ? 'hcard-l' : ''}}" hover-class="hpressed" bindtap="onStats">
-        <text class="evo-hm-k">{{T.evoTodayShort}}</text>
-        <view class="evo-hm-num"><text class="evo-hm-big">{{v.games}}</text><text class="evo-hm-unit">{{T.evoGamesUnit}}</text></view>
-        <view class="evo-hm-kv"><text>{{T.evoAvgPlace}}</text><text class="evo-hm-strong">{{v.avgPlace}}</text></view>
-        <view class="evo-hm-kv"><text>{{T.evoKillsTotal}}</text><text class="evo-hm-strong">{{v.kills}}</text></view>
-        <view class="evo-hm-kv"><text>{{T.evoDamage}}</text><text class="evo-hm-strong">{{v.damage}}</text></view>
       </view>
 
-      <!-- 上一局：点开看单局详情；右上角转发给好友 -->
-      <view wx:if="{{v.last}}" class="hcard" hover-class="hpressed" data-id="{{v.last.id}}" bindtap="onMatch">
+      <view class="rank-day" bindtap="onStats">
         <view class="evo-hm-row">
+          <text class="rank-section-name">{{T.evoTodayShort}}</text>
+          <text class="evo-hm-k">{{v.games}} {{T.evoGamesUnit}}</text>
+        </view>
+        <view class="rank-metrics">
+          <view><text>{{T.evoAvgPlace}}</text><text>{{v.avgPlace}}</text></view>
+          <view><text>{{T.evoKillsTotal}}</text><text>{{v.kills}}</text></view>
+          <view><text>{{T.evoDamage}}</text><text>{{v.damage}}</text></view>
+        </view>
+      </view>
+
+      <view wx:if="{{v.last}}" class="rank-last" data-id="{{v.last.id}}" bindtap="onMatch">
+        <image wx:if="{{v.last.icon}}" class="evo-hm-face" src="{{v.last.icon}}" mode="aspectFill"></image>
+        <text wx:elif="{{v.last.letter}}" class="evo-hm-face evo-hm-face-t">{{v.last.letter}}</text>
+        <view class="rank-last-body">
           <text class="evo-hm-k">{{T.evoLastMatch}}</text>
-          <button wx:if="{{v.last.shareTitle}}" class="evo-hm-share" open-type="share" data-title="{{v.last.shareTitle}}" aria-label="{{T.evoShare}}" catchtap="onShareTap">
-            <image class="evo-hm-share-ic" src="/evo/assets/share.svg" mode="aspectFit"></image>
-          </button>
+          <text wx:if="{{v.last.legend}}" class="rank-section-name">{{v.last.legend}}</text>
         </view>
-        <view class="evo-hm-num">
-          <text class="evo-hm-big evo-hm-place">{{v.last.place}}</text>
-          <text wx:if="{{v.last.rp}}" class="evo-hm-lastrp evo-rp-{{v.last.rpCls}}">{{v.last.rp}}</text>
+        <view class="rank-last-score">
+          <text class="rank-section-name">{{v.last.place}}</text>
+          <text wx:if="{{v.last.rp}}" class="evo-rp-{{v.last.rpCls}}">{{v.last.rp}}</text>
         </view>
-        <view wx:if="{{v.last.legend}}" class="evo-hm-lg">
-          <image wx:if="{{v.last.icon}}" class="evo-hm-face" src="{{v.last.icon}}" mode="aspectFill"></image>
-          <text wx:else class="evo-hm-face evo-hm-face-t">{{v.last.letter}}</text>
-          <text class="evo-hm-lgname">{{v.last.legend}}</text>
-        </view>
-        <text wx:if="{{v.last.line}}" class="evo-hm-line">{{v.last.line}}</text>
+        <view class="rank-disclosure" aria-hidden="true"></view>
+        <text wx:if="{{v.last.line}}" class="rank-last-line">{{v.last.line}}</text>
       </view>
     </view>
   </block>

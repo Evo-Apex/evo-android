@@ -88,23 +88,6 @@
 .evo-hm-kv { display: flex; justify-content: space-between; margin-top: var(--sp-2); font-size: var(--fs-sub); color: var(--ink2); }
 .evo-hm-place { color: var(--accent-ink); }
 .evo-hm-lastrp { margin-left: var(--sp-3); font-size: var(--fs-body); font-weight: var(--fw-bold); }
-/* 分享按钮：图标 40rpx，按钮本身 72rpx（热区）。
-   微信的 button 自带宽 184px、左右内边距和底色（选择器比类名更具体），所以这几项要 !important 才压得住 */
-.evo-hm-share {
-  flex: none;
-  width: 72rpx !important;
-  height: 72rpx;
-  margin: 0 !important;
-  padding: 0 !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--r-lg);
-  background: var(--raised) !important;
-  line-height: 1;
-}
-.evo-hm-share::after { border: none; }
-.evo-hm-share-ic { width: 40rpx; height: 40rpx; }
 .evo-hm-lg { display: flex; align-items: center; margin-top: var(--sp-3); }
 .evo-hm-face { flex: none; width: 56rpx; height: 56rpx; border-radius: var(--r-full); background: var(--raised); }
 .evo-hm-face-t { line-height: 56rpx; text-align: center; font-size: var(--fs-min); font-weight: var(--fw-bold); color: var(--ink); }

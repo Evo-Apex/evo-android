@@ -8,11 +8,20 @@
  */
 var i18n = require("../../../utils/i18n.js");
 var view = require("../../utils/view.js");
+var core = require("../../../utils/core.js");
 var evoCloud = require("../../utils/cloud.js");
 var state = require("../../utils/state.js");
 
 var STALE_MS = 60 * 1000;   // 切回这一页时，超过 1 分钟就重新读
 var EMBLEM_RPX = 160;       // 段位徽章多大（rpx），和 index.wxss 的 .evo-emblem 一样
+
+function chartReading(data, index, T) {
+  var row = data.chartRows && data.chartRows[index];
+  if (!row) return null;
+  var when = view.timeText(row.when, { T: T, today: data.today, yesterday: data.yesterday });
+  return { id: row.id, score: core.num(row.score) + " RP", when: when,
+    change: row.rp == null ? "" : view.signed(row.rp) + " RP" };
+}
 
 Component({
   options: { styleIsolation: "apply-shared" },   // 用 app.wxss 的 .panel / .sec-title / .msg / .langsw
@@ -27,7 +36,10 @@ Component({
     state: "loading",
     error: "",
     range: "30",
-    v: null
+    v: null,
+    point: null,
+    pointIndex: 0,
+    plotWidth: 0
   },
 
   observers: {
@@ -49,15 +61,18 @@ Component({
   pageLifetimes: {
     show: function () {
       if (this.loadedAt && (state.dirty || Date.now() - this.loadedAt > STALE_MS)) this.load();
+      else this.drawChart();
     }
   },
 
   methods: {
     load: function () {
       var self = this;
+      var request = this.request = {};
       if (!this._raw) this.setData({ state: "loading" });
       state.dirty = false;
       return evoCloud.callEvo("overview", { account: state.account, range: this.data.range }).then(function (r) {
+        if (self.request !== request) return;
         if (!r.ok) {
           // 已经有数据时保留旧的，只提示一下
           if (self._raw) wx.showToast({ title: view.errText(r.code, self.data.T), icon: "none" });
@@ -77,8 +92,21 @@ Component({
     rebuild: function () {
       if (!this._raw) return;
       var v = view.overview(this._raw, this.data.T, EMBLEM_RPX);
+      var rows = this._raw.chartRows || [];
+      var index = rows.findIndex(row => row.id === this.data.point?.id);
+      if (index < 0) index = rows.length - 1;
       var self = this;
-      this.setData({ v: v, state: v.state, error: "" }, function () { self.drawChart(); });
+      this.setData({ v: v, state: v.state, error: "", pointIndex: index,
+        point: v.chart ? chartReading(this._raw, index, this.data.T) : null }, function () { self.drawChart(); });
+    },
+
+    onChartInput: function (event) {
+      var index = Number(event.detail.value);
+      if (index === this.data.pointIndex) return;
+      var point = chartReading(this._raw, index, this.data.T);
+      if (!point) return;
+      this.setData({ pointIndex: index, point: point });
+      this.drawChart();
     },
 
     onRange: function (e) {
@@ -111,28 +139,39 @@ Component({
       wx.importEvoRecords();
     },
 
-    /** 画实际 RP 分数、段位分界线和最近一局。 */
+    /** RP 分数、段位分界线和当前选中的对局。 */
     drawChart: function (attempt) {
       var tries = attempt || 0;
       var chart = this.data.v && this.data.v.chart;
       if (!chart) return;
       var self = this;
-      this.createSelectorQuery().select("#evo-chart").fields({ node: true, size: true }).exec(function (res) {
+      var query = this.createSelectorQuery();
+      query.select("#evo-chart-grid").fields({ node: true, size: true });
+      query.select("#evo-chart").fields({ node: true });
+      query.exec(function (res) {
+        if (self.data.v?.chart !== chart) return;
         var item = res && res[0];
-        if (!item || !item.node || !item.width) {   // 画布刚放进页面、还没准备好：等一下再画
+        if (!item || !item.node || !item.width || !res[1]?.node) {   // 画布刚放进页面、还没准备好：等一下再画
           if (tries < 10) setTimeout(function () { self.drawChart(tries + 1); }, 100);
           return;
         }
         var info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
-        var dpr = info.pixelRatio || 2;
-        var canvas = item.node;
-        var ctx = canvas.getContext("2d");
+        var dpr = Math.min(info.pixelRatio || 2, 3);
         var w = item.width;
         var h = item.height;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.scale(dpr, dpr);
-        ctx.clearRect(0, 0, w, h);
+        function prepare(canvas) {
+          var width = Math.round(w * dpr);
+          var height = Math.round(h * dpr);
+          if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+          }
+          var ctx = canvas.getContext("2d");
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          return ctx;
+        }
+        var ctx = prepare(item.node);
         var c = view.chartColors(self.data.theme);
         var labelSize = 12;
         ctx.font = labelSize + "px sans-serif";
@@ -140,6 +179,7 @@ Component({
           return Math.max(size, ctx.measureText(tick.label).width + 10);
         }, 8);
         var right = w - axisWidth;
+        if (self.data.plotWidth !== right) self.setData({ plotWidth: right });
         var top = labelSize;
         var bottom = h - labelSize;
         var y = function (point) { return top + point * (bottom - top); };
@@ -151,12 +191,14 @@ Component({
         ctx.fillStyle = c.label;
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
-        chart.ticks.forEach(function (tick) {
+        chart.ticks.forEach(function (tick, index) {
           var py = y(tick.y);
-          ctx.beginPath();
-          ctx.moveTo(0, py);
-          ctx.lineTo(right, py);
-          ctx.stroke();
+          if (index === 0 || index === chart.ticks.length - 1) {
+            ctx.beginPath();
+            ctx.moveTo(0, py);
+            ctx.lineTo(right, py);
+            ctx.stroke();
+          }
           ctx.fillText(tick.label, w, py);
         });
 
@@ -171,6 +213,25 @@ Component({
         });
         ctx.setLineDash([]);
 
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        chart.lines.forEach(function (l) {   // 分界线的名字写在线的左上方，垫一块卡片底色
+          var labelY = Math.max(labelSize, y(l.y) - 2);
+          if (labelY - labelSize < 0) labelY = labelSize + 2;
+          var tw = ctx.measureText(l.name).width;
+          ctx.fillStyle = c.card;
+          if (typeof ctx.roundRect === "function") {
+            ctx.beginPath();
+            ctx.roundRect(0, labelY - 13, tw + 8, 15, 4);
+            ctx.fill();
+          } else {
+            ctx.fillRect(0, labelY - 13, tw + 8, 15);
+          }
+          ctx.fillStyle = c.label;
+          ctx.fillText(l.name, 4, labelY);
+        });
+
+        ctx = prepare(res[1].node);
         ctx.beginPath();
         ctx.moveTo(0, bottom);
         xy.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
@@ -194,13 +255,13 @@ Component({
         ctx.stroke();
         ctx.shadowBlur = 0;
 
-        var end = xy[xy.length - 1];
+        var end = xy[self.data.pointIndex] || xy[xy.length - 1];
         ctx.save();
         ctx.globalAlpha = .45;
         ctx.setLineDash([3, 4]);
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(end[0], end[1]);
+        ctx.moveTo(end[0], top);
         ctx.lineTo(end[0], bottom);
         ctx.stroke();
         ctx.restore();
@@ -209,16 +270,7 @@ Component({
         ctx.fillStyle = c.line;
         ctx.fill();
 
-        ctx.textAlign = "left";
-        ctx.textBaseline = "bottom";
-        chart.lines.forEach(function (l) {   // 分界线的名字写在线的左上方，垫一块卡片底色
-          var labelY = Math.max(labelSize, y(l.y) - 2);
-          var tw = ctx.measureText(l.name).width;
-          ctx.fillStyle = c.card;
-          ctx.fillRect(0, labelY - 14, tw + 4, 14);
-          ctx.fillStyle = c.label;
-          ctx.fillText(l.name, 0, labelY);
-        });
+
       });
     }
   }

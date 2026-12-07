@@ -8,13 +8,22 @@
      计分条 → 时间进度条 → 地图（准星居中）→ 底部操作区（大按钮）
   ⚠️ wx:for 和 wx:if 不写在同一个标签上；也不用 wx:else（预览器会两个分支都渲染）。
 -->
-<view class="wrap{{pc ? ' wrap-pc' : ''}} theme-{{theme}}" data-lang="{{lang}}">
+<view class="game-screen wrap{{pc ? ' wrap-pc' : ''}} theme-{{theme}}" data-lang="{{lang}}">
 
-  <view wx:if="{{noData}}" class="note">{{T.rgNoData}}</view>
+  <view wx:if="{{noData}}" class="note"><button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"></button><text>{{T.rgNoData}}</text></view>
 
+  <block wx:elif="{{done}}">
+    <view class="game-report-bar">
+      <button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"></button>
+      <text>{{lang === 'en' ? 'Game report' : '本局得分记录'}}</text>
+    </view>
+    <score-report words="{{T}}" best="{{best}}" hits="{{hitCount}}" rows="{{rounds}}" total="{{score}}" lang="{{lang}}"></score-report>
+    <button class="game-again" bindtap="onAgain">{{T.rgAgain}}</button>
+  </block>
   <block wx:else>
     <!-- 计分条 -->
     <view class="rbar">
+      <button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"></button>
       <view class="rbar-i">
         <text class="rbar-k">{{T.rgScore}}</text>
         <text class="rbar-v">{{score}}</text>
@@ -35,6 +44,7 @@
     </view>
 
     <!-- 地图视口：准星固定在正中，动的是地图 -->
+  <view class="game-stage">
     <view class="rmap" id="rgmap"
           catchtouchstart="onTouchStart" catchtouchmove="onTouchMove" catchtouchend="onTouchEnd">
       <view class="rworld {{worldAnim ? 'rworld-anim' : ''}}" style="{{worldStyle}}">
@@ -63,6 +73,17 @@
            一个带白圈的红点，边界清楚、不挡东西。 -->
       <view wx:if="{{phase === 'guess'}}" class="rmark"></view>
 
+
+
+      <!-- 缩小（回到看全图）——只有放大过才出现 -->
+      <view wx:if="{{canZoomOut && phase === 'guess'}}" class="rzoombar" catchtap="onZoomOut">
+        <text class="rzoom-t">{{zoomText}}</text>
+        <text class="rzoom-b">{{T.rgZoomOut}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="game-lower">
       <view wx:if="{{phase === 'guess' && !tutStep}}" class="rhint">
         <text class="rhint-t">{{T.rgAsk}}</text>
         <!-- 已出现几个圈 / 本题一共给几个：写出来才不会让人以为"第 3 个圈不来了"是 bug
@@ -70,11 +91,13 @@
         <text class="rhint-n">{{visible}}/{{hintTotal}}</text>
         <text class="rhint-s">{{T.rgLeft}} {{leftSec}}s</text>
       </view>
-
-      <!-- 缩小（回到看全图）——只有放大过才出现 -->
-      <view wx:if="{{canZoomOut && phase === 'guess'}}" class="rzoombar" catchtap="onZoomOut">
-        <text class="rzoom-t">{{zoomText}}</text>
-        <text class="rzoom-b">{{T.rgZoomOut}}</text>
+    <view wx:if="{{result}}" class="rres rres-{{result.hit ? 'in' : 'out'}}">
+      <view class="result-head"><text class="rres-t">{{result.title}}</text><text class="rres-s">{{roundScoreText}}</text></view>
+      <text class="rres-d">{{errText}}</text>
+      <view wx:if="{{result.submitted}}" class="score-factors">
+        <view><text>{{lang === 'en' ? 'Accuracy score' : '精度分'}}</text><text>{{result.base}}</text></view>
+        <view><text>{{lang === 'en' ? 'Time used' : '用时'}}</text><text>{{result.seconds}} s</text></view>
+        <view><text>{{lang === 'en' ? 'Time factor' : '时间系数'}}</text><text>{{result.factor}}%</text></view>
       </view>
     </view>
 
@@ -91,22 +114,7 @@
         </view>
       </block>
       <view wx:if="{{phase === 'result' && !done}}" class="rbig rbig-on" bindtap="onNext">{{T.rgNext}}</view>
-      <view wx:if="{{done}}" class="rbig rbig-on" bindtap="onAgain">{{T.rgAgain}}</view>
       <view wx:if="{{phase === 'guess'}}" class="rmini" bindtap="onToggleEnds">{{T.rgShowEnds}}</view>
-    </view>
-
-    <!-- 判定结果 -->
-    <view wx:if="{{result}}" class="rres rres-{{result.hit ? 'in' : 'out'}}">
-      <text class="rres-t">{{result.title}}</text>
-      <text class="rres-d">{{errText}}</text>
-      <text class="rres-s">{{roundScoreText}}</text>
-      <!-- 得分明细：和分数分开排，计算式单独一行，不跟分数挤在一起 -->
-      <view wx:if="{{bdAcc}}" class="rres-bd">
-        <text class="rres-bd-i">{{bdAcc}}</text>
-        <text class="rres-bd-i">{{bdTime}}</text>
-        <text class="rres-bd-f">{{bdFormula}}</text>
-        <text class="rres-bd-h">{{bdHint}}</text>
-      </view>
     </view>
 
     <!-- 广告位：**只在本局结束时出现**。
@@ -117,9 +125,8 @@
       <ad wx:if="{{adUnit}}" unit-id="{{adUnit}}" ad-intervals="60" binderror="onAdError"></ad>
     </view>
 
-    <view class="note">{{T.rgRulesShort}}</view>
-    <view class="note">{{bankText}}</view>
-  </block>
+    <view wx:if="{{!result && !tutStep}}" class="note">{{T.rgRulesShort}}</view>
+    <view wx:if="{{!result && !tutStep}}" class="note">{{bankText}}</view>
 
   <!-- 新手示范：贴底卡片（不遮地图，示范期间地图照常可以点、可以拖） -->
   <view wx:if="{{tutStep}}" class="rtut">
@@ -132,4 +139,6 @@
       </view>
     </view>
   </view>
+  </view>
+  </block>
 </view>

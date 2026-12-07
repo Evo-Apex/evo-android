@@ -35,6 +35,7 @@ var MODE_NOTE = { one: "whModeHeroOne", triple: "whModeHeroThree", pair: "whMode
 var RESULT_NOTE = { one: "whHeroNote", triple: "whSquadNote", pair: "whPairNote", any: "whAnyNote" };
 
 Page({
+  onBack: function () { wx.navigateBack({ delta: 1 }); },
   data: {
     lang: i18n.getLang(),
     T: i18n.T(i18n.getLang()),

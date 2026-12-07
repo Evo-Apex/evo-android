@@ -9,10 +9,11 @@
     · 转盘上的字是**径向**的，角度由 utils/wheel_data.js 算好，WXML 里只贴 style；
     · wx:if / wx:for 不写在同一个标签上；不用 wx:else（预览器会两个分支都渲染）。
 -->
-<view class="wrap theme-{{theme}}" data-lang="{{lang}}">
+<view class="game-screen wrap theme-{{theme}}" data-lang="{{lang}}">
 
   <!-- 两个轮盘：切换会换池子并清掉上一轮结果 -->
   <view class="wtabs">
+      <button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"></button>
     <view wx:for="{{tabs}}" wx:key="label" data-i="{{index}}" bindtap="onTab"
           class="wtab {{item.on ? 'wtab-on' : ''}}">{{item.label}}</view>
   </view>
@@ -24,6 +25,7 @@
   </view>
 
   <!-- 转盘：指针钉在正上方，转的是盘面 -->
+  <view class="game-stage">
   <view class="wwheel">
     <view class="wptr"></view>
 
@@ -45,7 +47,9 @@
       <text class="whub-t">{{spinning ? T.whSpinning : (result ? T.whAgain : T.whSpin)}}</text>
     </view>
   </view>
+  </view>
 
+  <view class="game-lower">
   <view class="wpool">{{poolText}}</view>
 
   <!-- 结果：一位英雄是"大卡"，三位组合 / 两把枪是并排小卡 -->
@@ -64,4 +68,5 @@
   </view>
 
   <view class="wnote">{{noteText}}</view>
+  </view>
 </view>

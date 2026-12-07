@@ -1,39 +1,14 @@
 <view class="wrap theme-{{theme}}" data-lang="{{lang}}">
 
-  <!-- 自定义导航栏：⚙ 常驻左上角，和地图页一模一样（用户 2026-10 的决定）。
-       微信原生导航栏不接受任何自定义元素，所以整条自己画。 -->
-  <view class="navbar" style="padding-top: {{navTop}}px; height: {{navH}}px;">
-    <view class="navbtn navbtn-settings {{panelOpen ? 'navbtn-on' : ''}}" bindtap="onTogglePanel" aria-label="{{T.navSettings}}"></view>
-    <text class="navtitle">{{T.navPredator}}</text>
-    <view class="navspace" style="width: {{navRight}}px;"></view>
-  </view>
-
-  <!-- 设置面板：这一页只需要语言和主题（模式筛选是地图页特有的） -->
-  <view wx:if="{{panelOpen}}" class="panel">
-    <view class="panel-t">{{T.panelLang}}</view>
-    <view class="panel-row">
-      <view class="langsw">
-        <view class="langsw-i langsw-l {{lang === 'zh' ? 'langsw-on' : ''}}" data-l="zh" bindtap="onLang">中文</view>
-        <view class="langsw-i langsw-r {{lang === 'en' ? 'langsw-on' : ''}}" data-l="en" bindtap="onLang">EN</view>
-      </view>
-    </view>
-    <view class="panel-t">{{T.panelTheme}}</view>
-    <view class="panel-row">
-      <view class="langsw">
-        <view class="langsw-i langsw-l {{theme === 'dark' ? 'langsw-on' : ''}}" data-t="dark" bindtap="onTheme">{{T.themeDark}}</view>
-        <view class="langsw-i langsw-r {{theme === 'light' ? 'langsw-on' : ''}}" data-t="light" bindtap="onTheme">{{T.themeLight}}</view>
-      </view>
-    </view>
-  </view>
 
   <!-- 2026-10-27 这一页从「排位专区」改成「战绩」：顶部切换两栏。
        「我的战绩」是电脑上的 Evo 同步上来的个人战绩（分包 evo 里的组件，异步加载）；
        「排位资讯」就是原来排位专区的全部内容，一点没动，只是包进了下面那个 view。
        默认显示哪栏：绑定了 Evo 的人先看「我的战绩」，其他人照旧先看「排位资讯」（见 predator.js 的 onEvoStatus）。
        两栏都用 hidden 而不是 wx:if：切换时不重新加载，「我的战绩」藏着的时候也照常读，好知道绑定了没有。 -->
-  <view class="segsw">
-    <view class="segsw-i {{seg === 'mine' ? 'segsw-on' : ''}}" data-seg="mine" bindtap="onSeg">{{T.segMine}}</view>
-    <view class="segsw-i {{seg === 'ranked' ? 'segsw-on' : ''}}" data-seg="ranked" bindtap="onSeg">{{T.segRanked}}</view>
+  <view class="segsw seg-track {{seg === 'ranked' ? 'seg-second' : ''}}">
+    <view class="segsw-i {{seg === 'mine' ? 'segsw-on' : ''}}" aria-pressed="{{seg === 'mine'}}" data-seg="mine" bindtap="onSeg">{{T.segMine}}</view>
+    <view class="segsw-i {{seg === 'ranked' ? 'segsw-on' : ''}}" aria-pressed="{{seg === 'ranked'}}" data-seg="ranked" bindtap="onSeg">{{T.segRanked}}</view>
   </view>
 
   <view hidden="{{seg !== 'mine'}}">
@@ -66,35 +41,30 @@
     <text wx:if="{{pro.updatedText}}" class="sec-hint">{{pro.updatedText}}</text>
   </view>
 
-  <!-- 选手切换：**只显示名字**（用户要求不显示"主播/职业选手"这类身份标签）。
-       那个小标签当初是为了区分两个同名 QQ 才加的，现在 QQ 的排位与训练赛已合并，
-       没有重名问题了，标签也就没有存在必要。 -->
-  <!-- 电脑端不横向滚（桌面上 scroll-view 会吃掉滚轮，导致页面卡住滑不动），
-       改成换行铺开；手机上仍是横滑 -->
-  <!-- 选手切换：默认**只显示当前这一个**（默认是「综合」），点一下才铺出竖排列表。
-       用户 2026-11-07：抓的主播太多，一格一格的平铺把版面占满了，
-       改成"一行当前选手 + 展开后的竖列表"，点谁看谁。 -->
-  <view class="proswitch" hover-class="proswitch-on" bindtap="onProToggle">
-    <view class="proswitch-l">
-      <text class="proswitch-k">{{T.proSwitch}}</text>
-      <text class="proswitch-v">{{proCurrentName}}</text>
-    </view>
-    <text class="proswitch-caret">{{proExpand ? "▲" : "▾"}}</text>
-  </view>
-
-  <view wx:if="{{proExpand}}" class="prolist">
-    <view wx:if="{{proCanSearch}}" class="prosearch">
-      <input class="prosearch-in" value="{{proQuery}}" placeholder="{{T.proSearch}}"
-             placeholder-class="ph" bindinput="onProQuery" confirm-type="search" />
-      <view wx:if="{{proQuery}}" class="prosearch-x" bindtap="onProQueryClear">{{T.proClear}}</view>
-    </view>
-    <scroll-view class="prolist-scroll" scroll-y>
-      <view wx:for="{{proChipsView}}" wx:key="id" data-id="{{item.id}}" bindtap="onProChip"
-            class="proitem {{item.active ? 'proitem-on' : ''}}">
-        <text class="proitem-name">{{item.name}}</text>
-        <text wx:if="{{item.active}}" class="proitem-dot">·</text>
+  <view class="pro-anchor">
+    <view class="proswitch" aria-expanded="{{proExpand}}" aria-controls="pro-player-list" hover-class="proswitch-on" bindtap="onProToggle">
+      <view class="proswitch-l">
+        <text class="proswitch-k">{{T.proSwitch}}</text>
+        <text class="proswitch-v">{{proCurrentName}}</text>
       </view>
-    </scroll-view>
+      <view class="proswitch-caret" aria-hidden="true"></view>
+    </view>
+
+    <view wx:if="{{proExpand}}" class="prolist" id="pro-player-list">
+      <view wx:if="{{proCanSearch}}" class="prosearch">
+        <input class="prosearch-in" type="search" aria-label="{{T.proSearch}}" value="{{proQuery}}" placeholder="{{T.proSearch}}"
+               placeholder-class="ph" bindinput="onProQuery" confirm-type="search" />
+        <view wx:if="{{proQuery}}" class="prosearch-x" bindtap="onProQueryClear">{{T.proClear}}</view>
+      </view>
+      <scroll-view class="prolist-scroll" scroll-y>
+        <view wx:for="{{proChipsView}}" wx:key="id" aria-pressed="{{item.active}}" data-id="{{item.id}}" bindtap="onProChip"
+              class="proitem {{item.active ? 'proitem-on' : ''}}">
+          <text class="proitem-name">{{item.name}}</text>
+          <text wx:if="{{item.active}}" class="proitem-dot" aria-hidden="true">✓</text>
+        </view>
+        <text wx:if="{{!proChipsView.length}}" class="pro-empty">{{lang === 'en' ? 'No players found' : '没有找到选手'}}</text>
+      </scroll-view>
+    </view>
   </view>
 
   <block wx:if="{{pro.stat}}">
@@ -291,9 +261,9 @@
   <view class="sec-title" style="font-size: 27rpx; margin: 22rpx 0 14rpx;">{{T.lookupTitle}}</view>
 
   <view class="lookup">
-    <input class="inp" placeholder="{{T.playerIdPlaceholder}}" placeholder-class="ph" value="{{playerInput}}"
+    <input class="inp" aria-label="{{T.playerIdPlaceholder}}" placeholder="{{T.playerIdPlaceholder}}" placeholder-class="ph" value="{{playerInput}}"
            bindinput="onPlayerInput" bindconfirm="onLookup" confirm-type="search" />
-    <picker range="{{platformLabels}}" value="{{platformIndex}}" bindchange="onPlatformChange">
+    <picker class="platform-select" aria-label="{{lang === 'en' ? 'Platform' : '平台'}}" range="{{platformLabels}}" value="{{platformIndex}}" bindchange="onPlatformChange">
       <view class="picker">{{platformLabels[platformIndex]}}</view>
     </picker>
     <view class="btn {{playerLoading ? 'btn-disabled' : ''}}" bindtap="onLookup">{{T.query}}</view>
