@@ -60,7 +60,7 @@
             <text class="pp-name">{{item.name}}</text>
             <text class="pp-small">{{item.text}}</text>
           </view>
-          <text class="pp-chev">{{item.page ? '›' : ''}}</text>
+          <evo-icon wx:if="{{item.page}}" name="chevron-right" class="pp-chev"></evo-icon>
         </view>
       </view>
     </view>
@@ -95,7 +95,7 @@
             <text class="pp-small">{{item.text}}</text>
           </view>
           <text class="pp-dur">{{item.date}}</text>
-          <text class="pp-chev">{{item.page ? '›' : ''}}</text>
+          <evo-icon wx:if="{{item.page}}" name="chevron-right" class="pp-chev"></evo-icon>
         </view>
       </view>
       <view wx:if="{{moves.moreText}}" class="pp-more" bindtap="onMovesMore" hover-class="pp-pressed">{{moves.moreText}}</view>
@@ -113,12 +113,12 @@
             <text wx:if="{{item.range}}" class="pp-small">{{item.range}}</text>
           </view>
           <text wx:if="{{item.dur}}" class="pp-dur">{{item.dur}}</text>
-          <text class="pp-chev">{{item.page ? '›' : ''}}</text>
+          <evo-icon wx:if="{{item.page}}" name="chevron-right" class="pp-chev"></evo-icon>
         </view>
       </view>
       <view wx:if="{{former.moreText}}" class="pp-more" bindtap="onFormerMore" hover-class="pp-pressed">{{former.moreText}}</view>
     </view>
 
-    <view class="pp-srclink" bindtap="onSources" hover-class="pp-pressed">{{T.proSources}}<text class="pp-chev">›</text></view>
+    <view class="pp-srclink" bindtap="onSources" hover-class="pp-pressed">{{T.proSources}}<evo-icon name="chevron-right" class="pp-chev"></evo-icon></view>
   </block>
 </view>

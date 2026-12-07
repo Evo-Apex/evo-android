@@ -17,7 +17,7 @@
     <view class="me-head">
       <view class="me-ava">
         <text wx:if="{{v.initial}}">{{v.initial}}</text>
-        <image wx:else class="me-ava-ic" src="/evo/assets/link-pc.svg" mode="aspectFit"></image>
+        <evo-icon wx:else class="me-ava-ic" name="monitor"></evo-icon>
       </view>
       <view class="evo-grow">
         <text class="me-name">{{v.name}}</text>
@@ -39,7 +39,7 @@
     <!-- 每台电脑一张卡：状态标签带字（不只靠颜色）、几分钟前同步、Evo 版本；解除绑定用强调色文字，点了要确认（云端的数据一起删） -->
     <view wx:for="{{v.devices}}" wx:key="id" class="me-card">
       <view class="me-pc">
-        <image class="me-pc-ic" src="/evo/assets/link-pc.svg" mode="aspectFit"></image>
+        <evo-icon class="me-pc-ic" name="monitor"></evo-icon>
         <view class="evo-grow">
           <text class="me-pc-t">{{item.title}}</text>
           <text class="me-pc-s">{{item.sub}}</text>
@@ -57,7 +57,7 @@
     <!-- 没绑定：同一张卡，讲清楚是什么、怎么绑 -->
     <view wx:if="{{v.state === 'unbound'}}" class="me-card">
       <view class="me-pc">
-        <image class="me-pc-ic" src="/evo/assets/link-pc.svg" mode="aspectFit"></image>
+        <evo-icon class="me-pc-ic" name="monitor"></evo-icon>
         <view class="evo-grow">
           <text class="me-pc-t">{{T.mePcTitle}}</text>
           <text class="me-pc-s">{{T.meUnboundCard}}</text>

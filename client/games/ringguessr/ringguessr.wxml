@@ -10,11 +10,11 @@
 -->
 <view class="game-screen wrap{{pc ? ' wrap-pc' : ''}} theme-{{theme}}" data-lang="{{lang}}">
 
-  <view wx:if="{{noData}}" class="note"><button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"></button><text>{{T.rgNoData}}</text></view>
+  <view wx:if="{{noData}}" class="note"><button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"><evo-icon name="arrow-left"></evo-icon></button><text>{{T.rgNoData}}</text></view>
 
   <block wx:elif="{{done}}">
     <view class="game-report-bar">
-      <button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"></button>
+      <button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"><evo-icon name="arrow-left"></evo-icon></button>
       <text>{{lang === 'en' ? 'Game report' : '本局得分记录'}}</text>
     </view>
     <score-report words="{{T}}" best="{{best}}" hits="{{hitCount}}" rows="{{rounds}}" total="{{score}}" lang="{{lang}}"></score-report>
@@ -23,7 +23,7 @@
   <block wx:else>
     <!-- 计分条 -->
     <view class="rbar">
-      <button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"></button>
+      <button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"><evo-icon name="arrow-left"></evo-icon></button>
       <view class="rbar-i">
         <text class="rbar-k">{{T.rgScore}}</text>
         <text class="rbar-v">{{score}}</text>

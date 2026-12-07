@@ -2,7 +2,7 @@
 <view wx:if="{{ready}}" class="ss">
   <!-- 赛季卡（两套主题都是深色底）：五站进度条 + 小比赛圆点 + 图例 + 下一站 -->
   <view wx:if="{{final}}" class="ss-final" data-k="s2po" bindtap="onStage">
-    <view class="ss-final-heading"><text>{{v.yearText}} · {{T.stageLong_s2po}}</text><text>›</text></view>
+    <view class="ss-final-heading"><text>{{v.yearText}} · {{T.stageLong_s2po}}</text><evo-icon name="chevron-right"></evo-icon></view>
     <view class="ss-final-result">
       <view class="ss-grow"><text class="ss-final-label">{{T.resChampion}}</text><text class="ss-final-name">{{final.team}}</text></view>
       <image wx:if="{{final.logo}}" class="ss-final-logo" src="{{final.logo}}" mode="aspectFit" aria-hidden="true"></image>
@@ -33,7 +33,7 @@
     </view>
     <view wx:if="{{v.next}}" class="ss-next" hover-class="ss-pressed" data-k="{{v.next.key}}" bindtap="onStage">
       <view class="ss-grow"><text class="ss-next-t">{{v.next.text}}</text><text class="ss-next-s">{{v.next.sub}}</text></view>
-      <text class="ss-chev-l">›</text>
+      <evo-icon name="chevron-right" class="ss-chev-l"></evo-icon>
     </view>
   </view>
 
@@ -100,7 +100,7 @@
           <text wx:if="{{item.sub}}" class="ss-small">{{item.sub}}</text>
         </view>
         <view wx:if="{{!snapshot || item.right !== T.seasonTbd || item.rightSub}}" class="ss-st-w"><text>{{item.right}}</text><text wx:if="{{item.rightSub}}" class="ss-ev-rs">{{item.rightSub}}</text></view>
-        <text class="ss-chev">{{item.stageKey ? '›' : ''}}</text>
+        <evo-icon wx:if="{{item.stageKey}}" name="chevron-right" class="ss-chev"></evo-icon>
       </view>
     </view>
   </view>
@@ -121,7 +121,7 @@
           <text class="ss-small ss-ellipsis">{{item.players}}</text>
         </view>
         <view wx:if="{{item.rank}}" class="ss-ev-r"><text>{{item.rank}}</text><text class="ss-ev-rs">{{T.seasonCnRankSub}}</text></view>
-        <text class="ss-chev">›</text>
+        <evo-icon name="chevron-right" class="ss-chev"></evo-icon>
       </view>
     </view>
     <view wx:if="{{cn.moreText}}" class="ss-more" hover-class="ss-pressed" bindtap="onCnMore">{{cn.moreText}}</view>

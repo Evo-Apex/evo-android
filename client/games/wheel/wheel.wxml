@@ -13,7 +13,7 @@
 
   <!-- 两个轮盘：切换会换池子并清掉上一轮结果 -->
   <view class="wtabs">
-      <button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"></button>
+      <button class="game-back" aria-label="{{T.navBack}}" bindtap="onBack"><evo-icon name="arrow-left"></evo-icon></button>
     <view wx:for="{{tabs}}" wx:key="label" data-i="{{index}}" bindtap="onTab"
           class="wtab {{item.on ? 'wtab-on' : ''}}">{{item.label}}</view>
   </view>

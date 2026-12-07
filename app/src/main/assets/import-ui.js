@@ -110,10 +110,7 @@
     panel.dataset.lang = page.data.lang;
     const card = document.createElement("section");
     card.className = "paiquan-link";
-    const icon = document.createElement("img");
-    icon.src = "/mini/evo/assets/link-pc.svg";
-    icon.alt = "";
-    icon.className = "paiquan-link-icon";
+    const icon = window.evoIcon("monitor", "paiquan-link-icon");
     const heading = document.createElement("h2");
     heading.className = "paiquan-link-title";
     heading.textContent = copy.title;
@@ -129,12 +126,14 @@
     scan.type = "button";
     scan.className = "paiquan-link-button paiquan-link-primary";
     scan.textContent = copy.scan;
+    scan.prepend(window.evoIcon("qr-code"));
     scan.setAttribute("aria-describedby", status.id);
     scan.onclick = scanCode;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "paiquan-link-button";
     button.textContent = copy.action;
+    button.prepend(window.evoIcon("import"));
     button.setAttribute("aria-describedby", status.id);
     button.onclick = importCsv;
     actions.append(scan, button);

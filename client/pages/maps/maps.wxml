@@ -164,7 +164,7 @@
   <view class="panel">
     <view class="panel-t">{{T.pickTitle}}<text class="panel-hint">{{T.pickHint}}</text></view>
     <view wx:for="{{allModes}}" wx:key="id" class="panel-row" data-id="{{item.id}}" bindtap="onToggleMode">
-      <view class="panel-box {{item.on ? 'panel-on' : ''}}">{{item.on ? '✓' : ''}}</view>
+      <view class="panel-box {{item.on ? 'panel-on' : ''}}"><evo-icon wx:if="{{item.on}}" name="check"></evo-icon></view>
       <text class="panel-name">{{item.label}}</text>
     </view>
   </view>

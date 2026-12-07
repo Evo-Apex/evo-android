@@ -47,7 +47,7 @@
         <text class="proswitch-k">{{T.proSwitch}}</text>
         <text class="proswitch-v">{{proCurrentName}}</text>
       </view>
-      <view class="proswitch-caret" aria-hidden="true"></view>
+      <evo-icon class="proswitch-caret" name="{{proExpand ? 'chevron-up' : 'chevron-down'}}"></evo-icon>
     </view>
 
     <view wx:if="{{proExpand}}" class="prolist" id="pro-player-list">
@@ -60,7 +60,7 @@
         <view wx:for="{{proChipsView}}" wx:key="id" aria-pressed="{{item.active}}" data-id="{{item.id}}" bindtap="onProChip"
               class="proitem {{item.active ? 'proitem-on' : ''}}">
           <text class="proitem-name">{{item.name}}</text>
-          <text wx:if="{{item.active}}" class="proitem-dot" aria-hidden="true">✓</text>
+          <evo-icon wx:if="{{item.active}}" class="proitem-dot" name="check"></evo-icon>
         </view>
         <text wx:if="{{!proChipsView.length}}" class="pro-empty">{{lang === 'en' ? 'No players found' : '没有找到选手'}}</text>
       </scroll-view>

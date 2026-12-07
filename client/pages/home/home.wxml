@@ -5,7 +5,7 @@
   <!-- 现在玩什么：置顶的模式一张深色大卡，其余的并排小卡。点哪张都进「全部地图」（原来的地图页） -->
   <view class="hsec">
     <text class="hsec-t">{{T.mapsTitle}}</text>
-    <view class="hsec-link" hover-class="hpressed" bindtap="onAllMaps">{{T.homeAllMaps}} ›</view>
+    <view class="hsec-link" hover-class="hpressed" bindtap="onAllMaps">{{T.homeAllMaps}}<evo-icon name="chevron-right"></evo-icon></view>
   </view>
 
   <view wx:if="{{err.kind}}" class="msg msg-{{err.style}}">
@@ -69,12 +69,12 @@
   </view>
   <view class="hpair">
     <view class="hcard hmore hcard-l" hover-class="hpressed" bindtap="onEsports">
-      <image class="hmore-ic" src="/assets/home-trophy.svg" mode="aspectFit"></image>
+      <evo-icon class="hmore-ic" name="tab-matches"></evo-icon>
       <text class="hmore-t">{{esports ? esports.name : T.navMatches}}</text>
       <text wx:if="{{esports && esports.sub}}" class="hmore-s">{{esports.sub}}</text>
     </view>
     <view class="hcard hmore" hover-class="hpressed" bindtap="onGames">
-      <image class="hmore-ic" src="/assets/home-gamepad.svg" mode="aspectFit"></image>
+      <evo-icon class="hmore-ic" name="tab-games"></evo-icon>
       <text class="hmore-t">{{T.navGames}}</text>
       <text class="hmore-s">{{T.homeGamesSub}}</text>
     </view>

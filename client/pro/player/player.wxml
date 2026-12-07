@@ -45,7 +45,7 @@
           <text class="pp-hteam-n">{{v.team.name}}</text>
           <text wx:if="{{v.team.since}}" class="pp-hteam-s">{{v.team.since}}</text>
         </view>
-        <text wx:if="{{v.team.page}}" class="pp-hchev">›</text>
+        <evo-icon name="chevron-right" wx:if="{{v.team.page}}" class="pp-hchev"></evo-icon>
       </view>
       <view wx:elif="{{v.retired}}" class="pp-hteam">
         <view class="pp-hteam-txt pp-center">
@@ -92,7 +92,7 @@
             <text class="pp-small">{{item.teams}}</text>
           </view>
           <text class="pp-dur">{{item.dur}}</text>
-          <text class="pp-chev">{{item.page ? '›' : ''}}</text>
+          <evo-icon wx:if="{{item.page}}" name="chevron-right" class="pp-chev"></evo-icon>
         </view>
       </view>
       <view wx:if="{{mates.moreText}}" class="pp-more" bindtap="onMatesMore" hover-class="pp-pressed">{{mates.moreText}}</view>
@@ -123,7 +123,7 @@
             <text wx:if="{{item.sub}}" class="pp-small">{{item.sub}}</text>
           </view>
           <text class="pp-tl-d">{{item.range}}</text>
-          <text class="pp-chev">{{item.page ? '›' : ''}}</text>
+          <evo-icon wx:if="{{item.page}}" name="chevron-right" class="pp-chev"></evo-icon>
         </view>
       </view>
     </view>
@@ -150,6 +150,6 @@
     </view>
 
     <!-- 页面上不放来源和声明，只在最底下留一个「数据来源」入口（设计稿） -->
-    <view class="pp-srclink" bindtap="onSources" hover-class="pp-pressed">{{T.proSources}}<text class="pp-chev">›</text></view>
+    <view class="pp-srclink" bindtap="onSources" hover-class="pp-pressed">{{T.proSources}}<evo-icon name="chevron-right" class="pp-chev"></evo-icon></view>
   </block>
 </view>

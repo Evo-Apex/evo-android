@@ -24,6 +24,7 @@
       <text class="evo-account-caption">{{T.evoAccount}}</text>
       <picker class="evo-account-select" aria-label="{{T.evoAccount}}" range="{{v.picker.names}}"
         value="{{v.picker.index}}" bindchange="onAccount"></picker>
+      <evo-icon class="evo-account-caret" name="chevron-down"></evo-icon>
     </view>
 
     <view wx:if="{{state === 'empty'}}" class="panel">
@@ -34,7 +35,7 @@
     <block wx:else>
       <view wx:if="{{v.review}}" class="msg msg-warn evo-review" hover-class="evo-pressed" bindtap="onReview">
         <text class="evo-grow">{{v.review}}</text>
-        <text class="evo-go">{{T.evoReviewGo}} →</text>
+        <view class="evo-go">{{T.evoReviewGo}}<evo-icon name="chevron-right"></evo-icon></view>
       </view>
 
       <!-- 段位 + 三个小数字：一眼回答"现在什么段、今天打得怎么样" -->
@@ -98,7 +99,7 @@
                 <view wx:if="{{point}}" class="evo-chart-match" data-id="{{point.id}}" bindtap="onMatch"
                   aria-label="{{point.score}} · {{point.when}} · {{lang === 'en' ? 'View match' : '查看对局'}}">
                   <view><text class="evo-chart-score">{{point.score}}</text><text class="evo-chart-when">{{point.when}}</text></view>
-                  <text class="evo-chart-delta">{{point.change}}</text><text aria-hidden="true">›</text>
+                  <text class="evo-chart-delta">{{point.change}}</text><evo-icon name="chevron-right" aria-hidden="true"></evo-icon>
                 </view>
               </block>
               <text wx:else class="evo-dim">{{T.evoChartNone}}</text>

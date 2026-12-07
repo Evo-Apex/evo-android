@@ -44,14 +44,14 @@
         <image class="rs-champ-logo-img" aria-hidden="{{true}}" src="{{result.champTeamLogo}}" mode="aspectFit" binderror="onChampLogoError"></image>
       </view>
       <text class="rs-champ-team">{{result.champTeam}}</text>
-      <text wx:if="{{result.champTeamPage}}" class="rs-champ-x">›</text>
+      <evo-icon name="chevron-right" wx:if="{{result.champTeamPage}}" class="rs-champ-x"></evo-icon>
     </view>
     <!-- 拿到 Liquipedia 名单后，冠军队员一人一块，点进选手页；没拿到就照旧一行字 -->
     <view wx:if="{{result.champChips.length}}" class="rs-chips">
       <view wx:for="{{result.champChips}}" wx:key="name" class="rs-chip"
             data-page="{{item.page}}" bindtap="onOpenPlayer" hover-class="{{item.page ? 'rs-chip-hover' : 'none'}}">
         <text class="rs-chip-n">{{item.name}}</text>
-        <text wx:if="{{item.page}}" class="rs-chip-x">›</text>
+        <evo-icon name="chevron-right" wx:if="{{item.page}}" class="rs-chip-x"></evo-icon>
       </view>
     </view>
     <text wx:else class="rs-champ-players">{{result.champPlayers}}</text>
@@ -91,7 +91,7 @@
       <text class="rs-c-team">{{item.team}}</text>
       <text class="rs-c-kills">{{item.kills}}</text>
       <text class="rs-c-pts">{{item.points}}</text>
-      <text class="rs-c-go">{{item.ti >= 0 ? '›' : ''}}</text>
+      <evo-icon wx:if="{{item.ti >= 0}}" name="chevron-right" class="rs-c-go"></evo-icon>
     </view>
   </view>
   </block>
@@ -117,7 +117,7 @@
       </view>
       <text class="rs-c-kills">{{item.kills}}</text>
       <text class="rs-c-pts">{{item.damage}}</text>
-      <text class="rs-c-go">{{item.page ? '›' : ''}}</text>
+      <evo-icon wx:if="{{item.page}}" name="chevron-right" class="rs-c-go"></evo-icon>
     </view>
   </view>
   <view class="rs-note">{{result.playersNote}}</view>
@@ -220,7 +220,7 @@
     <view wx:if="{{next.format}}" class="nx-fmt" bindtap="onFormat" hover-class="nx-fmt-hover">
       <view class="nx-fmt-h">
         <text class="nx-fmt-t">{{T.nextFormat}}</text>
-        <text class="nx-fmt-x">{{fmtOpen ? '▴' : '▾'}}</text>
+        <evo-icon class="nx-fmt-x" name="{{fmtOpen ? 'chevron-up' : 'chevron-down'}}"></evo-icon>
       </view>
       <text class="nx-fmt-s">{{next.format.summary}}</text>
       <block wx:if="{{fmtOpen}}">
@@ -274,7 +274,7 @@
               data-i="{{index}}" bindtap="onTeam" hover-class="nx-team-hover">
           <image wx:if="{{item.hasIcon}}" class="nx-team-ic" src="{{item.icon}}" mode="aspectFit"></image>
           <text class="nx-team-n">{{item.name}}</text>
-          <text class="nx-team-x">›</text>
+          <evo-icon name="chevron-right" class="nx-team-x"></evo-icon>
         </view>
       </view>
     </view>
@@ -381,7 +381,7 @@
         <text class="ev-place">{{item.placeText}}</text>
         <text class="ev-team">{{item.team}}</text>
         <text wx:if="{{item.mine}}" class="ev-mine">{{T.seasonChipMine}}</text>
-        <text class="ev-chev">›</text>
+        <evo-icon name="chevron-right" class="ev-chev"></evo-icon>
       </view>
     </view>
   </view>
@@ -414,7 +414,7 @@
       <view wx:if="{{openTeam.teamPage}}" class="nx-player nx-player-tap" data-page="{{openTeam.teamPage}}"
             bindtap="onOpenTeam" hover-class="nx-team-hover">
         <text class="nx-player-n nx-teamlink">{{T.proTeamHome}}</text>
-        <text class="nx-team-x">›</text>
+        <evo-icon name="chevron-right" class="nx-team-x"></evo-icon>
       </view>
       <block wx:if="{{openTeam.hasPlayers}}">
         <!-- 有 page 的（来自 Liquipedia 名单）能点进选手页 -->
@@ -422,7 +422,7 @@
               data-page="{{item.page}}" bindtap="onOpenPlayer" hover-class="{{item.page ? 'nx-team-hover' : 'none'}}">
           <text class="nx-player-n">{{item.name}}</text>
           <text wx:if="{{item.meta}}" class="nx-player-m">{{item.meta}}</text>
-          <text wx:if="{{item.page}}" class="nx-team-x">›</text>
+          <evo-icon name="chevron-right" wx:if="{{item.page}}" class="nx-team-x"></evo-icon>
         </view>
       </block>
       <view wx:else class="nx-note">{{T.nextNoRoster}}</view>

@@ -6,7 +6,7 @@
   <!-- 没绑定电脑：说清楚这是什么、三步怎么绑 -->
   <view wx:elif="{{state === 'unbound'}}" class="hcard home-import">
     <view class="evo-hm-head">
-      <view class="evo-hm-ic home-import-icon" aria-hidden="true"></view>
+      <evo-icon class="evo-hm-ic home-import-icon" name="monitor"></evo-icon>
       <view class="evo-grow">
         <text class="evo-hm-title">{{lang === 'en' ? 'Your match records' : '我的战绩'}}</text>
         <text class="evo-hm-body">{{lang === 'en' ? 'Import from Evo on your computer to see your rank and recent matches.' : '从电脑版 Evo 导入，查看段位与最近对局。'}}</text>
@@ -26,7 +26,7 @@
   <block wx:elif="{{state === 'ready'}}">
     <view class="hsec">
       <text class="hsec-t">{{T.segMine}}</text>
-      <view class="hsec-link" bindtap="onStats">{{T.evoSeeAll}} ›</view>
+      <view class="hsec-link" bindtap="onStats">{{T.evoSeeAll}}<evo-icon name="chevron-right"></evo-icon></view>
     </view>
     <view class="hcard home-rank">
       <view class="rank-overview" hover-class="hpressed" bindtap="onStats">

@@ -25,6 +25,7 @@
         <text class="evo-account-caption">{{T.evoAccount}}</text>
         <picker class="evo-account-select" aria-label="{{T.evoAccount}}" range="{{v.picker.names}}"
           value="{{v.picker.index}}" bindchange="onAccount"></picker>
+        <evo-icon class="evo-account-caret" name="chevron-down"></evo-icon>
       </view>
     </view>
 

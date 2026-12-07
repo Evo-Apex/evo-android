@@ -12,6 +12,20 @@
   const media = matchMedia("(prefers-color-scheme: dark)");
   const stack = [];
   const callbacks = new WeakMap();
+  const svgNamespace = "http://www.w3.org/2000/svg";
+
+  function icon(name, className) {
+    const node = document.createElementNS(svgNamespace, "svg");
+    node.setAttribute("class", className ? "evo-icon " + className : "evo-icon");
+    node.setAttribute("aria-hidden", "true");
+    node.setAttribute("focusable", "false");
+    const outline = document.createElementNS(svgNamespace, "use");
+    outline.setAttribute("href", "/icons.svg#" + name);
+    outline.wxKey = "outline";
+    node.append(outline);
+    return node;
+  }
+  window.evoIcon = icon;
   const themeListeners = [];
   const style = document.createElement("style");
   const localStyle = document.createElement("style");
@@ -257,6 +271,11 @@
     if (tag === "block") return children(kids, scope, owner, key);
     if (tag === "ad") return [];
     const parsed = Object.fromEntries(Object.entries(attrs).map(([name, source]) => [name, value(source, scope)]));
+    if (tag === "evo-icon") {
+      const glyph = icon(parsed.name, parsed.class);
+      glyph.wxKey = key;
+      return [glyph];
+    }
     const sub = config.screens[owner.route].config.usingComponents?.[tag];
     if (sub) return [component(sub, parsed, owner, key)];
 
@@ -338,6 +357,11 @@
           heading.className = "android-settings-heading";
           const caption = document.createTextNode(scope.lang === "en" ? group[2] : group[1]);
           caption.wxKey = heading.wxKey + ".text";
+          if (group[0] === "preferences") {
+            const glyph = icon("cogwheel");
+            glyph.wxKey = heading.wxKey + ".icon";
+            heading.append(glyph);
+          }
           heading.append(caption);
           return [heading, node];
         }
@@ -589,7 +613,10 @@
     for (const [index, label] of items.entries()) {
       const button = document.createElement("button");
       button.textContent = label;
-      if (index === selectedIndex) button.setAttribute("aria-current", "true");
+      if (index === selectedIndex) {
+        button.setAttribute("aria-current", "true");
+        button.append(icon("check", "sheet-selection-icon"));
+      }
       button.onclick = () => { modal.close(); callback(index); };
       buttons.append(button);
     }
@@ -742,14 +769,9 @@
   backButton.onclick = () => window.androidBack();
   for (const tab of config.tabs) {
     const button = document.createElement("button");
-    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    const glyph = document.createElementNS(icon.namespaceURI, "use");
-    glyph.setAttribute("href", "#" + tab.iconPath.split("/").pop().replace(/\.png$/, ""));
-    icon.setAttribute("class", "tab-icon");
-    icon.setAttribute("aria-hidden", "true");
-    icon.append(glyph);
+    const glyph = icon(tab.iconPath.split("/").pop().replace(/\.png$/, ""), "tab-icon");
     const label = document.createElement("span");
-    button.append(icon, label);
+    button.append(glyph, label);
     button.onclick = () => navigate("/" + tab.pagePath, true);
     tabbar.append(button);
   }

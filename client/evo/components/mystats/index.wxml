@@ -11,7 +11,7 @@
           hover-class="hpressed" data-part="{{item.kind}}" bindtap="onOpen" aria-role="button" aria-label="{{item.aria}}">
       <view class="mine-head">
         <text class="mine-k">{{item.title}}</text>
-        <text class="mine-more">{{item.more}} ›</text>
+        <view class="mine-more">{{item.more}}<evo-icon name="chevron-right"></evo-icon></view>
       </view>
 
       <!-- 六维图：红线是你，虚线是同分段玩家的平均，外圈是前 5% 的水平（数字在点开的页面） -->

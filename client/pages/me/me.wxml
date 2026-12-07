@@ -6,7 +6,7 @@
     <view class="me-row" hover-class="me-pressed" bindtap="onShareSetting">
       <text class="me-row-t">{{T.meShare}}</text>
       <text class="me-row-v">{{shareText}}</text>
-      <text class="me-chev">›</text>
+      <evo-icon name="chevron-right" class="me-chev"></evo-icon>
     </view>
   </view>
 
@@ -14,19 +14,19 @@
     <view class="me-row" hover-class="me-pressed" bindtap="onAppearance">
       <text class="me-row-t">{{T.meTheme}}</text>
       <text class="me-row-v">{{themeText}}</text>
-      <text class="me-chev">›</text>
+      <evo-icon name="chevron-right" class="me-chev"></evo-icon>
     </view>
     <view class="me-row" hover-class="me-pressed" bindtap="onLanguage">
       <text class="me-row-t">{{T.meLang}}</text>
       <text class="me-row-v">{{langText}}</text>
-      <text class="me-chev">›</text>
+      <evo-icon name="chevron-right" class="me-chev"></evo-icon>
     </view>
   </view>
 
   <view class="me-group">
     <view class="me-row" hover-class="me-pressed" bindtap="onPrivacy">
       <text class="me-row-t">{{T.mePrivacy}}</text>
-      <text class="me-chev">›</text>
+      <evo-icon name="chevron-right" class="me-chev"></evo-icon>
     </view>
   </view>
 
@@ -35,14 +35,14 @@
     <view class="me-row" hover-class="me-pressed" bindtap="onGroup">
       <text class="me-row-t">{{T.meGroup}}</text>
       <text class="me-row-v">{{T.meGroupValue}}</text>
-      <text class="me-chev">›</text>
+      <evo-icon name="chevron-right" class="me-chev"></evo-icon>
     </view>
     <view class="me-row" hover-class="me-pressed" bindtap="onAboutEvo">
       <view class="me-row-main">
         <text class="me-row-t">{{T.meAboutEvo}}</text>
         <text class="me-row-s">{{T.meAboutEvoSub}}</text>
       </view>
-      <text class="me-chev">›</text>
+      <evo-icon name="chevron-right" class="me-chev"></evo-icon>
     </view>
     <!-- 版本号只在正式版、体验版里有（开发版是空的，就不出这一行） -->
     <view wx:if="{{version}}" class="me-row">

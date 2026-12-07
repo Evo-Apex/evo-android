@@ -2,6 +2,8 @@
 
 Android 在 `client/` 维护自己的页面、组件和资源，起点为派圈助手 [main 的固定提交](https://github.com/Evo-Apex/paiquan-miniprogram/tree/948a217fd98cc287eee0238a39942c0426a3ee98)。Gradle 将这些页面打包给 Android WebView。桌面和首页图标使用 Evo 主仓库 `assets/icon/` 里的蓝黑标志。
 
+界面功能图标集中在 [`icons.svg`](app/src/main/assets/icons.svg)。新增图标使用 24×24 网格，以单个填充轮廓表示，通过 `currentColor` 适配主题。通用图标来自 Siemens iX，分发时保留相邻的 MIT 许可证。 [设计规范](https://ix.siemens.io/version-alpha/docs/icons/design-new-icons/)
+
 ## 构建
 
 需要 Node.js 22 或更高、JDK 17、Android SDK Platform 36。调试包支持 Android 9 及以上。
