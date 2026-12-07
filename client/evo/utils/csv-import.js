@@ -93,4 +93,13 @@ function parse(text, ranks) {
   return { rows: [...rows.values()], skipped }
 }
 
-module.exports = { parse }
+function fromSync(record, ranks) {
+  const row = { ...record }
+  for (const key of [...TEXT, 'ended_at', 'player_name']) row[key] = row[key]?.trim() || null
+  row.player_key = row.player_name
+  row.needs_review = row.needs_review === 1
+  row.rank_score = rankScore(row, ranks)
+  return row
+}
+
+module.exports = { parse, fromSync }

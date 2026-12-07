@@ -1,6 +1,7 @@
 (() => {
   let database;
   let storedRows;
+  let cloudAccount = null;
   let ranks;
 
   function rankConfig() {
@@ -23,8 +24,14 @@
   function open() {
     if (!database) {
       database = new Promise((resolve, reject) => {
-        const request = indexedDB.open("evo-match-history", 1);
-        request.onupgradeneeded = () => request.result.createObjectStore("matches", { keyPath: "_id" });
+        const request = indexedDB.open("evo-match-history", 2);
+        request.onupgradeneeded = (event) => {
+          const db = request.result;
+          if (event.oldVersion === 0) db.createObjectStore("matches", { keyPath: "_id" });
+          db.createObjectStore("cloudMatches", { keyPath: ["_account", "_device", "match_id"] })
+            .createIndex("account", "_account");
+          db.createObjectStore("cloudCursors");
+        };
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       }).catch((error) => {
@@ -37,17 +44,93 @@
 
   async function rows() {
     if (!storedRows) {
-      const db = await open();
-      storedRows = new Promise((resolve, reject) => {
-        const read = db.transaction("matches").objectStore("matches").getAll();
-        read.onsuccess = () => resolve(read.result.sort(window.paiquanRequire("evo/utils/stats.js").byTime("ended_at")));
-        read.onerror = () => reject(read.error);
+      const account = cloudAccount;
+      const read = open().then((db) => {
+        const transaction = db.transaction(["matches", "cloudMatches"]);
+        const manual = requestResult(transaction.objectStore("matches").getAll());
+        const synced = account ? requestResult(transaction.objectStore("cloudMatches").index("account").getAll(account)) : [];
+        return Promise.all([manual, synced]);
+      }).then(([manual, synced]) => {
+        if (account !== cloudAccount) return rows();
+        const matches = new Map(manual.map((row) => [row._id, row]));
+        const matchKey = (row) => JSON.stringify([row.started_at, row.ended_at, row.player_name]);
+        const cloudKeys = new Map();
+        for (const row of synced) {
+          const manualId = JSON.stringify([row.match_id, row.started_at, row.ended_at, row.player_name]);
+          const key = matchKey(row);
+          if (matches.has(manualId)) matches.delete(manualId);
+          cloudKeys.set(key, row);
+        }
+        for (const row of cloudKeys.values()) matches.set(row._id, row);
+        return [...matches.values()].sort(window.paiquanRequire("evo/utils/stats.js").byTime("ended_at"));
       }).catch((error) => {
-        storedRows = null;
+        if (storedRows === read) storedRows = null;
         throw error;
       });
+      storedRows = read;
     }
     return storedRows;
+  }
+
+  function requestResult(request) {
+    return new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  function useCloudAccount(account) {
+    if (cloudAccount === account) return false;
+    cloudAccount = account;
+    storedRows = null;
+    return true;
+  }
+
+  async function cloudCursor(account) {
+    const db = await open();
+    return (await requestResult(db.transaction("cloudCursors").objectStore("cloudCursors").get(account))) ?? 0;
+  }
+
+  async function updateCloud(account, update) {
+    if (!Array.isArray(update.changes) || !Number.isSafeInteger(update.cursor) || update.cursor < 0) {
+      throw new Error("bad_response");
+    }
+    const parser = window.paiquanRequire("evo/utils/csv-import.js");
+    const config = await rankConfig();
+    const rows = update.changes.map(({ device, id, record }) => {
+      if (typeof device !== "string" || !/^[0-9a-f]{32}$/.test(device) ||
+          !Number.isSafeInteger(id) || id < 1 || (record !== null && record?.match_id !== id)) {
+        throw new Error("bad_response");
+      }
+      return { key: [account, device, id], row: record === null ? null : {
+        ...parser.fromSync(record, config), _id: "cloud:" + device + ":" + id, _account: account, _device: device,
+      } };
+    });
+    const db = await open();
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction(["cloudMatches", "cloudCursors"], "readwrite");
+      const matches = transaction.objectStore("cloudMatches");
+      transaction.oncomplete = resolve;
+      transaction.onabort = () => reject(transaction.error);
+      for (const { key, row } of rows) {
+        if (row) matches.put(row);
+        else matches.delete(key);
+      }
+      transaction.objectStore("cloudCursors").put(update.cursor, account);
+    });
+    storedRows = null;
+  }
+
+  async function clearCloud() {
+    useCloudAccount(null);
+    const db = await open();
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction(["cloudMatches", "cloudCursors"], "readwrite");
+      transaction.oncomplete = resolve;
+      transaction.onabort = () => reject(transaction.error);
+      transaction.objectStore("cloudMatches").clear();
+      transaction.objectStore("cloudCursors").clear();
+    });
   }
 
   async function save(imported) {
@@ -138,5 +221,5 @@
     return { ...saved, skipped };
   }
 
-  window.evoRecords = { rows, query, importFile };
+  window.evoRecords = { rows, query, importFile, useCloudAccount, cloudCursor, updateCloud, clearCloud };
 })();

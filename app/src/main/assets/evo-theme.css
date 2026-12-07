@@ -657,6 +657,19 @@ select { max-width: 100%; }
 }
 .paiquan-link-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .paiquan-link-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.evo-sync { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+.evo-sync-form { display: grid; gap: 8px; }
+.evo-sync-form label { display: grid; gap: 4px; }
+.evo-sync-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--evo-border);
+  border-radius: var(--evo-control);
+  background: var(--evo-card);
+  color: var(--evo-ink);
+  font: inherit;
+}
 .paiquan-link-primary {
   color: white;
   background: var(--evo-blue-fill);

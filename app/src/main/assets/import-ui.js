@@ -55,6 +55,8 @@
     window.PaiquanAndroid.scanRecordCode(window.paiquanRequire("utils/i18n.js").getLang() === "en");
   }
 
+  window.refreshEvoProfile = () => document.getElementById("paiquan-link")?.refreshMetrics();
+
   window.chooseEvoImport = () => {
     if (busy) return;
     const copy = words();
@@ -138,25 +140,38 @@
     button.onclick = importCsv;
     actions.append(scan, button);
     card.append(icon, heading, status, actions);
-    panel.append(card);
+    const summary = document.createElement("dl");
+    summary.className = "profile-metrics";
+    summary.hidden = true;
+    panel.append(summary, card);
+    window.mountEvoSync?.(panel, page.data.lang === "en");
     parent.prepend(panel);
-    window.evoRecords.query({ action: "me", account: "all" }).then(({ total, wins, peak }) => {
-      if (!total || !panel.isConnected) return;
-      const t = window.paiquanRequire("utils/i18n.js").T(page.data.lang);
-      const view = window.paiquanRequire("evo/utils/view.js");
-      const summary = document.createElement("dl");
-      summary.className = "profile-metrics";
-      for (const [label, value] of [[t.meStatMatches, total], [t.meStatWins, wins],
-        [t.meStatPeak, peak ? view.tierName(peak.tier, peak.division, t) : "—"]]) {
-        const column = document.createElement("div");
-        const term = document.createElement("dt");
-        const detail = document.createElement("dd");
-        term.textContent = label;
-        detail.textContent = value;
-        column.append(term, detail);
-        summary.append(column);
+
+    const t = window.paiquanRequire("utils/i18n.js").T(page.data.lang);
+    const view = window.paiquanRequire("evo/utils/view.js");
+    let metricsRequest = 0;
+    panel.refreshMetrics = async () => {
+      const request = ++metricsRequest;
+      try {
+        const { total, wins, peak } = await window.evoRecords.query({ action: "me", account: "all" });
+        if (request !== metricsRequest || !panel.isConnected) return;
+        summary.replaceChildren();
+        summary.hidden = !total;
+        if (!total) return;
+        for (const [label, value] of [[t.meStatMatches, total], [t.meStatWins, wins],
+          [t.meStatPeak, peak ? view.tierName(peak.tier, peak.division, t) : "—"]]) {
+          const column = document.createElement("div");
+          const term = document.createElement("dt");
+          const detail = document.createElement("dd");
+          term.textContent = label;
+          detail.textContent = value;
+          column.append(term, detail);
+          summary.append(column);
+        }
+      } catch {
+        if (request === metricsRequest && status.isConnected && !busy) status.textContent = copy.history;
       }
-      panel.insertBefore(summary, card);
-    }).catch(() => { if (status.isConnected && !busy) status.textContent = copy.history; });
+    };
+    panel.refreshMetrics();
   };
 })();

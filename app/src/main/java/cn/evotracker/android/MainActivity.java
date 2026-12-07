@@ -40,6 +40,7 @@ public final class MainActivity extends Activity {
     private static final int MAX_IMPORT_BYTES = 16 * 1024 * 1024;
     private WebView web;
     private FrameLayout content;
+    private EvoAccount account;
     private final AtomicReference<byte[]> importData = new AtomicReference<>();
     private boolean importPageReady;
     private String pendingImportResult;
@@ -50,6 +51,7 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true);
+        account = new EvoAccount(this);
         web = new WebView(this);
         content = new FrameLayout(this);
         content.addView(web, new FrameLayout.LayoutParams(
@@ -276,6 +278,24 @@ public final class MainActivity extends Activity {
         public boolean isSystemDark() {
             int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
             return night == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        @JavascriptInterface
+        public void accountRequest(String id, String action, String input) {
+            if (id == null || !id.matches("[0-9a-f-]{36}") || action == null || input == null) return;
+            requests.execute(() -> {
+                String result;
+                try {
+                    result = account.run(action, input).toString();
+                } catch (IOException | GeneralSecurityException | org.json.JSONException failure) {
+                    result = "{\"ok\":false,\"error\":\"unavailable\"}";
+                }
+                String message = result;
+                runOnUiThread(() -> {
+                    if (!isDestroyed()) web.evaluateJavascript("window.onEvoAccount?.(" + JSONObject.quote(id)
+                            + "," + JSONObject.quote(message) + ")", null);
+                });
+            });
         }
 
         @JavascriptInterface
