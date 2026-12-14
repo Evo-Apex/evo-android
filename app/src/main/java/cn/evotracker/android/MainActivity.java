@@ -25,9 +25,12 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Collections;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.json.JSONObject;
@@ -41,8 +44,12 @@ public final class MainActivity extends Activity {
     private WebView web;
     private FrameLayout content;
     private EvoAccount account;
+    private PhoneLanSync phoneLanSync;
+    private volatile boolean lanSyncRunning;
+    private volatile boolean activityForeground;
+    private volatile CountDownLatch pendingLanAck;
     private final AtomicReference<byte[]> importData = new AtomicReference<>();
-    private boolean importPageReady;
+    private volatile boolean importPageReady;
     private String pendingImportResult;
     private boolean lightChrome;
     private final ExecutorService requests = Executors.newFixedThreadPool(4);
@@ -52,6 +59,7 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true);
         account = new EvoAccount(this);
+        phoneLanSync = new PhoneLanSync(this);
         web = new WebView(this);
         content = new FrameLayout(this);
         content.addView(web, new FrameLayout.LayoutParams(
@@ -84,6 +92,7 @@ public final class MainActivity extends Activity {
                     pendingImportResult = null;
                     importResult(status);
                 }
+                if (importPageReady && activityForeground) startLanSync();
             }
 
             @Override
@@ -126,6 +135,59 @@ public final class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        activityForeground = true;
+        startLanSync();
+    }
+
+    @Override
+    protected void onPause() {
+        activityForeground = false;
+        super.onPause();
+    }
+
+    private synchronized void startLanSync() {
+        if (lanSyncRunning) return;
+        lanSyncRunning = true;
+        requests.execute(() -> {
+            boolean retry = false;
+            try {
+                while (activityForeground && !isDestroyed()) {
+                    JSONObject state = phoneLanSync.state();
+                    if (state == null) return;
+                    retry = true;
+                    if (!importPageReady) {
+                        Thread.sleep(500);
+                        continue;
+                    }
+                    JSONObject update = phoneLanSync.changes(state);
+                    if (!update.optBoolean("empty")) {
+                        CountDownLatch acknowledged = new CountDownLatch(1);
+                        pendingLanAck = acknowledged;
+                        if (importPageReady) {
+                            String message = update.toString();
+                            runOnUiThread(() -> web.evaluateJavascript(
+                                    "window.onEvoLanSync?.(" + JSONObject.quote(state.optString("device"))
+                                            + "," + JSONObject.quote(message) + ")", null));
+                        }
+                        if (!acknowledged.await(20, TimeUnit.SECONDS)) throw new IOException("sync_save");
+                        pendingLanAck = null;
+                    }
+                }
+            } catch (IOException | GeneralSecurityException | org.json.JSONException | InterruptedException error) {
+                if (error instanceof IOException && "unpaired".equals(error.getMessage())) {
+                    try { phoneLanSync.forget(); } catch (IOException ignored) { }
+                }
+                if (BuildConfig.DEBUG) android.util.Log.d("EvoPhoneSync", "LAN sync paused", error);
+            } finally {
+                lanSyncRunning = false;
+                if (retry && activityForeground && !isDestroyed()) web.postDelayed(this::startLanSync, 3000);
+            }
+        });
     }
 
     @Override
@@ -214,6 +276,22 @@ public final class MainActivity extends Activity {
     }
 
     private void receiveRecords(String code) {
+        if (code != null && code.startsWith("evo-sync:")) {
+            importResult("pairing");
+            requests.execute(() -> {
+                try {
+                    phoneLanSync.pair(code);
+                    importResult("paired");
+                    startLanSync();
+                } catch (IllegalArgumentException invalid) {
+                    importResult("invalid_code");
+                } catch (IOException | GeneralSecurityException | org.json.JSONException error) {
+                    importResult(error instanceof IOException && "expired".equals(error.getMessage())
+                            ? "expired" : "network");
+                }
+            });
+            return;
+        }
         importResult("receiving");
         requests.execute(() -> {
             try {
@@ -295,6 +373,24 @@ public final class MainActivity extends Activity {
                     if (!isDestroyed()) web.evaluateJavascript("window.onEvoAccount?.(" + JSONObject.quote(id)
                             + "," + JSONObject.quote(message) + ")", null);
                 });
+            });
+        }
+
+        @JavascriptInterface
+        public void lanSyncApplied(String device, String epoch, long cursor) {
+            CountDownLatch acknowledged = pendingLanAck;
+            if (acknowledged == null) return;
+            requests.execute(() -> {
+                try {
+                    JSONObject state = phoneLanSync.state();
+                    if (state != null && state.optString("device").equals(device)) {
+                        phoneLanSync.save(state.put("epoch", epoch).put("cursor", cursor));
+                    }
+                } catch (IOException | GeneralSecurityException | org.json.JSONException error) {
+                    if (BuildConfig.DEBUG) android.util.Log.d("EvoPhoneSync", "Could not save sync cursor", error);
+                } finally {
+                    acknowledged.countDown();
+                }
             });
         }
 

@@ -73,7 +73,7 @@ final class LanRecords {
         }
     }
 
-    private static boolean privateAddress(String ip) {
+    static boolean privateAddress(String ip) {
         String[] octets = ip.split("\\.");
         int[] numbers = Arrays.stream(octets).mapToInt(Integer::parseInt).toArray();
         for (int i = 0; i < numbers.length; i++) {
