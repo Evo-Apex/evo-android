@@ -10,8 +10,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
-import android.view.WindowInsets;
-import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -21,12 +20,18 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.window.OnBackInvokedDispatcher;
 
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.CountDownLatch;
@@ -52,12 +57,17 @@ public final class MainActivity extends Activity {
     private volatile boolean importPageReady;
     private String pendingImportResult;
     private boolean lightChrome;
+    private volatile float safeTopDp;
+    private volatile float safeRightDp;
+    private volatile float safeBottomDp;
+    private volatile float safeLeftDp;
     private final ExecutorService requests = Executors.newFixedThreadPool(4);
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true);
+        configureEdgeToEdge();
         account = new EvoAccount(this);
         phoneLanSync = new PhoneLanSync(this);
         web = new WebView(this);
@@ -70,13 +80,32 @@ public final class MainActivity extends Activity {
         web.getSettings().setAllowContentAccess(false);
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Host(), "PaiquanAndroid");
-        content.setOnApplyWindowInsetsListener((view, insets) -> {
-            if (android.os.Build.VERSION.SDK_INT >= 30) {
-                var bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                applyBarAppearance();
+        ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
+            var bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            var ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            int imeBottom = Math.max(0, ime.bottom);
+            if (view.getPaddingLeft() != 0 || view.getPaddingTop() != 0
+                    || view.getPaddingRight() != 0 || view.getPaddingBottom() != imeBottom) {
+                view.setPadding(0, 0, 0, imeBottom);
             }
-            return insets;
+            float density = getResources().getDisplayMetrics().density;
+            if (density <= 0f) density = 1f;
+            float nextTop = bars.top / density;
+            float nextRight = bars.right / density;
+            float nextBottom = imeBottom > 0 ? 0f : (bars.bottom / density);
+            float nextLeft = bars.left / density;
+            boolean changed = Math.abs(nextTop - safeTopDp) > 0.01f
+                    || Math.abs(nextRight - safeRightDp) > 0.01f
+                    || Math.abs(nextBottom - safeBottomDp) > 0.01f
+                    || Math.abs(nextLeft - safeLeftDp) > 0.01f;
+            safeTopDp = nextTop;
+            safeRightDp = nextRight;
+            safeBottomDp = nextBottom;
+            safeLeftDp = nextLeft;
+            if (changed) applySafeArea();
+            applyBarAppearance();
+            return WindowInsetsCompat.CONSUMED;
         });
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -87,6 +116,7 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 importPageReady = "/index.html".equals(Uri.parse(url).getPath());
+                if (importPageReady) applySafeArea();
                 if (importPageReady && pendingImportResult != null) {
                     String status = pendingImportResult;
                     pendingImportResult = null;
@@ -129,7 +159,12 @@ public final class MainActivity extends Activity {
             }
         });
         setContentView(content);
-        applyChrome(getPreferences(MODE_PRIVATE).getBoolean("lightChrome", false));
+        ViewCompat.requestApplyInsets(content);
+        var prefs = getPreferences(MODE_PRIVATE);
+        boolean initialLight = prefs.contains("lightChrome")
+                ? prefs.getBoolean("lightChrome", false)
+                : !isSystemDarkMode();
+        applyChrome(initialLight);
         web.loadUrl("https://" + ASSET_HOST + "/index.html");
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -198,34 +233,53 @@ public final class MainActivity extends Activity {
         }
     }
 
-    @SuppressWarnings("deprecation") // Android 15+ uses the WebView background behind its system bars.
+    @SuppressWarnings("deprecation") // Transparent system bar colors for Android 9-14 edge-to-edge.
+    private void configureEdgeToEdge() {
+        var window = getWindow();
+        WindowCompat.setDecorFitsSystemWindows(window, false);
+        WindowManager.LayoutParams attrs = window.getAttributes();
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            attrs.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        } else {
+            attrs.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
+        window.setAttributes(attrs);
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            window.setStatusBarContrastEnforced(false);
+            window.setNavigationBarContrastEnforced(false);
+        }
+        if (android.os.Build.VERSION.SDK_INT < 35) {
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
+        }
+    }
+
+    private boolean isSystemDarkMode() {
+        int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return night == Configuration.UI_MODE_NIGHT_YES;
+    }
+
     private void applyChrome(boolean light) {
         lightChrome = light;
         int color = Color.parseColor(light ? "#f2f5f9" : "#0b0f17");
+        getWindow().getDecorView().setBackgroundColor(color);
         content.setBackgroundColor(color);
         web.setBackgroundColor(color);
-        if (android.os.Build.VERSION.SDK_INT < 35) {
-            getWindow().setStatusBarColor(color);
-            getWindow().setNavigationBarColor(color);
-        }
         applyBarAppearance();
     }
 
-    @SuppressWarnings("deprecation") // Compatibility with Android 9 and 10.
     private void applyBarAppearance() {
-        if (android.os.Build.VERSION.SDK_INT >= 30) {
-            WindowInsetsController controller = getWindow().getInsetsController();
-            if (controller != null) {
-                int flags = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                controller.setSystemBarsAppearance(lightChrome ? flags : 0, flags);
-            }
-        } else {
-            View decor = getWindow().getDecorView();
-            int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            int visibility = decor.getSystemUiVisibility() & ~flags;
-            decor.setSystemUiVisibility(visibility | (lightChrome ? flags : 0));
-        }
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), content);
+        controller.setAppearanceLightStatusBars(lightChrome);
+        controller.setAppearanceLightNavigationBars(lightChrome);
+    }
+
+    private void applySafeArea() {
+        if (web == null || !importPageReady || isDestroyed()) return;
+        String script = String.format(Locale.US,
+                "window.onEvoSafeArea?.(%.2f,%.2f,%.2f,%.2f)",
+                safeTopDp, safeRightDp, safeBottomDp, safeLeftDp);
+        web.evaluateJavascript(script, null);
     }
 
     @SuppressLint("GestureBackNavigation") // Android 13+ uses the callback registered above.
@@ -354,8 +408,13 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean isSystemDark() {
-            int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-            return night == Configuration.UI_MODE_NIGHT_YES;
+            return isSystemDarkMode();
+        }
+
+        @JavascriptInterface
+        public String getSafeAreaInsets() {
+            return String.format(Locale.US, "%.2f,%.2f,%.2f,%.2f",
+                    safeTopDp, safeRightDp, safeBottomDp, safeLeftDp);
         }
 
         @JavascriptInterface
@@ -397,9 +456,12 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void setLightChrome(boolean light) {
             runOnUiThread(() -> {
-                if (!isDestroyed() && lightChrome != light) {
+                if (isDestroyed()) return;
+                if (lightChrome != light) {
                     applyChrome(light);
                     getPreferences(MODE_PRIVATE).edit().putBoolean("lightChrome", light).apply();
+                } else {
+                    applyBarAppearance();
                 }
             });
         }

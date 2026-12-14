@@ -1,0 +1,734 @@
+/*
+ * Evo Android Liquid Glass Stylesheet
+ * Companion layer for liquid-glass-engine.js & liquid-glass-controls.js.
+ * Follows Modern Web Guidance: linear() spring easing with cubic-bezier fallback,
+ * compositor-only properties, and prefers-reduced-motion gating.
+ */
+:root {
+  --evo-blue-fill: #3d6cb3;
+  --lg-spring-ease: cubic-bezier(.22, 1.18, .36, 1);
+  --lg-spring-enter: linear(
+    0, 0.094, 0.303, 0.54, 0.752, 0.914, 1.02, 1.076, 1.094, 1.089,
+    1.07, 1.048, 1.027, 1.011, 1, 0.993, 0.991, 0.991, 0.993, 0.995, 1
+  );
+  --lg-pane-bg: rgb(16 23 35 / 78%);
+  --lg-pane-border: rgb(255 255 255 / 16%);
+  --lg-pane-rim: inset 0 1px 0 rgb(255 255 255 / 22%), inset 0 0 0 0.5px rgb(255 255 255 / 10%);
+  --lg-btn-rim: inset 0 1px 0 rgb(255 255 255 / 26%), inset 0 -0.5px 0 rgb(0 0 0 / 26%), 0 3px 12px -4px rgb(0 6 18 / 38%);
+  --lg-obsidian-bg: linear-gradient(180deg, rgb(22 29 42 / 82%), rgb(10 14 22 / 90%));
+  --lg-obsidian-rim:
+    inset 0 1px 0 rgb(255 255 255 / 34%),
+    inset 0 0 0 0.75px rgb(255 255 255 / 16%),
+    inset 0 -0.75px 0 rgb(255 255 255 / 8%),
+    0 8px 22px -8px rgb(0 0 0 / 56%);
+  --lg-btn-glow: rgb(255 255 255 / 28%);
+  --lg-choice-glow: rgb(255 255 255 / 13%);
+  --lg-loupe-bg: rgb(18 27 41 / 88%);
+  --lg-loupe-border: rgb(255 255 255 / 24%);
+  --lg-toast-bg: rgb(20 29 44 / 88%);
+}
+
+:root[data-theme="light"] {
+  --evo-blue-fill: #3662a6;
+  --lg-pane-bg: rgb(250 252 255 / 84%);
+  --lg-pane-border: rgb(15 23 42 / 10%);
+  --lg-pane-rim: inset 0 1px 0 rgb(255 255 255 / 88%), inset 0 0 0 0.5px rgb(15 23 42 / 8%);
+  --lg-btn-rim: inset 0 1px 0 rgb(255 255 255 / 86%), inset 0 -0.5px 0 rgb(15 23 42 / 8%), 0 3px 12px -5px rgb(15 23 42 / 18%);
+  --lg-obsidian-bg: linear-gradient(180deg, rgb(255 255 255 / 92%), rgb(243 247 253 / 84%));
+  --lg-obsidian-rim:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 0 0.75px rgb(15 23 42 / 10%),
+    0 6px 18px -8px rgb(15 23 42 / 18%);
+  --lg-btn-glow: rgb(255 255 255 / 55%);
+  --lg-choice-glow: rgb(15 23 42 / 9%);
+  --lg-loupe-bg: rgb(255 255 255 / 92%);
+  --lg-loupe-border: rgb(15 23 42 / 12%);
+  --lg-toast-bg: rgb(255 255 255 / 92%);
+}
+
+/* ── Edge-to-Edge Status Bar Scroll Feathering (0px when --evo-safe-top is 0) ── */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: calc(var(--evo-safe-top) * 1.38);
+  z-index: 8;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--evo-bg) 96%, transparent) 0%,
+    color-mix(in srgb, var(--evo-bg) 82%, transparent) 58%,
+    color-mix(in srgb, var(--evo-bg) 28%, transparent) 84%,
+    transparent 100%
+  );
+}
+body:has(#page .game-screen)::after {
+  display: none;
+}
+
+/* ── Global Native App Feel: Disable Accidental Long-Press Text Selection ── */
+html,
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input,
+textarea,
+[contenteditable="true"],
+[data-user-select] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+.paiquan-link code {
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+/* ── Shared Pure-GPU Liquid Glass Button Contract ── */
+:where([data-glass-host]) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-glass-host][data-glass-ready] {
+  box-shadow: var(--lg-btn-rim);
+}
+[data-glass-host][data-glass-ready]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle 96px at var(--lg-bx, 50%) var(--lg-by, 50%), var(--lg-btn-glow), transparent 72%);
+  transition: opacity 220ms ease-out;
+}
+[data-glass-host][data-glass-ready]:is([data-glass-pressed], [data-glass-pulsing])::after {
+  opacity: 1;
+  transition-duration: 60ms;
+}
+
+/* Ensure button rows keep comfortable breathing room */
+.paiquan-link-actions,
+#modal:not([data-sheet]) footer,
+#page .rbig-row,
+#page .rtut-act,
+#page .ss-sheet-btns {
+  gap: 10px;
+}
+#page .ss-sheet-btns .ss-btn2 {
+  margin-right: 0;
+}
+
+/* Fix sheet close button pill geometry & obsidian glass secondary buttons */
+#page :is(.ss-sheet-x, .nx-sheet-x) {
+  min-height: 36px;
+  min-width: 60px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--lg-obsidian-bg);
+  border: 0;
+  box-shadow: var(--lg-obsidian-rim);
+  color: var(--evo-ink);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#back,
+#page :is(.ss-btn2, .evo-btn2, .me-btn) {
+  border-radius: 999px;
+  background: var(--lg-obsidian-bg);
+  border-color: transparent;
+  box-shadow: var(--lg-obsidian-rim);
+}
+#page :is(.proswitch, .lg-picker) {
+  border-radius: 999px;
+  border: 0;
+  background: var(--lg-obsidian-bg);
+  -webkit-backdrop-filter: blur(12px) saturate(155%);
+  backdrop-filter: blur(12px) saturate(155%);
+  box-shadow: var(--lg-obsidian-rim);
+  color: var(--evo-ink);
+  outline: none;
+}
+#page :is(.proswitch, .lg-picker):focus {
+  outline: none;
+  box-shadow: var(--lg-obsidian-rim);
+}
+#page :is(.proswitch, .lg-picker):focus-visible {
+  outline: 1.5px solid var(--evo-blue);
+  outline-offset: 2px;
+}
+#page .proswitch {
+  padding: 10px 16px 10px 18px;
+}
+#page .lg-picker.platform-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 44px;
+  padding: 8px 12px 8px 16px;
+  font-size: var(--fs-body);
+  font-weight: 550;
+  white-space: nowrap;
+}
+#page .lg-picker-caret {
+  --evo-icon-size: 15px;
+  color: var(--evo-secondary);
+  flex-shrink: 0;
+}
+#page .lg-picker.evo-account-select {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: start;
+}
+#page .evo-account-caption,
+#page .evo-account-caret {
+  z-index: 2;
+}
+/* Unify primary action buttons on harmonized alpine blue */
+#page :is(.evo-cta, .evo-hm-scan, .ss-cta, .rbig-on, .qbig-on, .lookup > .btn),
+.paiquan-link-primary {
+  background: var(--evo-blue-fill);
+  border-color: var(--evo-blue-fill);
+  color: #ffffff;
+}
+#page .evo-cta {
+  padding-inline: 22px;
+  min-width: 136px;
+}
+#page .ss-cta.ss-cta-off {
+  opacity: 0.56;
+  color: rgb(255 255 255 / 84%);
+}
+
+/* Elevate transparent game-back button to match #back circular glass FAB. */
+#page .game-screen .game-back {
+  border: 1px solid var(--evo-border);
+  border-radius: 50%;
+  background: var(--evo-card);
+  box-shadow: var(--evo-shadow);
+}
+
+/* ── Ultra-Clear Liquid Glass Floating Tabbar (#tabs) ── */
+/* Dark mode: ultra-clear light-blur glass dock + frosted translucent pill + #6c96d1 active icon/label */
+#tabs {
+  background: rgb(16 22 32 / 6%);
+  -webkit-backdrop-filter: blur(3px) saturate(155%) brightness(1.04);
+  backdrop-filter: blur(3px) saturate(155%) brightness(1.04);
+  box-shadow:
+    0 8px 26px rgb(0 0 0 / 28%),
+    inset 0 0 0 0.75px rgb(255 255 255 / 20%),
+    inset 0 1px 0 rgb(255 255 255 / 34%);
+}
+#tabs button {
+  color: rgb(255 255 255 / 92%);
+  text-shadow: 0 1px 5px rgb(0 0 0 / 58%);
+}
+#tabs button:focus:not(:focus-visible) {
+  outline: none;
+}
+#tabs button[aria-current="page"] {
+  color: #6c96d1;
+  font-weight: 700;
+}
+#tabs::before,
+.lg-tab-pill {
+  background: rgb(255 255 255 / 9%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%);
+}
+
+/* Light mode: ultra-clear frosted glass dock + translucent white pill + #3d6cb3 active icon/label */
+:root[data-theme="light"] #tabs {
+  background: rgb(255 255 255 / 14%);
+  -webkit-backdrop-filter: blur(3px) saturate(160%);
+  backdrop-filter: blur(3px) saturate(160%);
+  box-shadow:
+    0 8px 24px rgb(15 23 42 / 10%),
+    inset 0 0 0 0.75px rgb(255 255 255 / 82%),
+    inset 0 1px 0 #ffffff;
+}
+:root[data-theme="light"] #tabs button {
+  color: rgb(15 23 42 / 86%);
+  text-shadow: 0 1px 3px rgb(255 255 255 / 65%);
+}
+:root[data-theme="light"] #tabs button[aria-current="page"] {
+  color: #3d6cb3;
+  font-weight: 700;
+}
+:root[data-theme="light"] #tabs::before,
+:root[data-theme="light"] .lg-tab-pill {
+  background: rgb(255 255 255 / 40%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 2px 8px rgb(15 23 42 / 8%);
+}
+
+/* ── GlassLens: Bottom Tabbar (#tabs) & All Segmented Controls ── */
+:where([data-glass-lens-host]) {
+  position: relative;
+  isolation: isolate;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+#tabs[data-glass-lens-host][data-pressed],
+#tabs[data-glass-lens-host] button:active,
+#tabs[data-glass-lens-host] button[aria-current="page"] .tab-icon {
+  transform: none;
+}
+[data-glass-lens-host] > :not([data-lg-owned]) {
+  transition: none !important;
+}
+#tabs[data-glass-lens-host][data-glass-moving] > button {
+  opacity: 0;
+}
+
+.lg-lens-canvas {
+  position: absolute;
+  z-index: 30;
+  max-width: none;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+/* Disable legacy fixed pseudo-element slider once GlassLens owns the container. */
+#tabs[data-glass-lens-host]::before,
+#page .seg-track[data-glass-lens-host]::before {
+  display: none !important;
+}
+
+.lg-tab-pill,
+.lg-lens-pill {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.lg-lens-pill {
+  background: var(--evo-seg-thumb);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 14%),
+    0 2px 6px rgb(0 0 0 / 26%);
+}
+:root[data-theme="light"] .lg-lens-pill {
+  box-shadow: 0 1px 4px rgb(15 28 46 / 14%);
+}
+
+/* Keep option items above the resting pill and suppress static fill when GlassLens manages them. */
+[data-glass-lens-host] > :not([data-lg-owned]) {
+  position: relative;
+  z-index: 1;
+}
+
+#page :is(.segsw, .evo-range, .rs-seg, .wtabs, .wmodes)[data-glass-lens-host] > :is(.segsw-on, .langsw-on, .rs-seg-on, .wtab-on, .wmode-on),
+#page .evo-modes[data-glass-lens-host] > .tab[data-mode].tab-on,
+#page .ms-ranges[data-glass-lens-host] > .tab.tab-on,
+#page .ss-chips[data-glass-lens-host] > .ss-chip-on {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--evo-ink) !important;
+}
+
+/* Hide flat pill while WebGL2 lens is active; match unselected label tint during glass travel. */
+[data-glass-lens-host][data-glass-moving] > [data-glass-highlight] {
+  opacity: 0 !important;
+}
+#tabs[data-glass-traveling] button[aria-current="page"] {
+  color: rgb(255 255 255 / 92%);
+}
+:root[data-theme="light"] #tabs[data-glass-traveling] button[aria-current="page"] {
+  color: rgb(15 23 42 / 86%);
+}
+#page [data-glass-lens-host][data-glass-traveling] > :is(.segsw-on, .langsw-on, .rs-seg-on, .wtab-on, .wmode-on, .ss-chip-on),
+#page .evo-modes[data-glass-lens-host][data-glass-traveling] > .tab[data-mode].tab-on,
+#page .ms-ranges[data-glass-lens-host][data-glass-traveling] > .tab.tab-on {
+  color: var(--evo-secondary) !important;
+}
+
+/* Match upstream GlassTabs: pill tracks & items so GlassLens glides with curved specular caps. */
+#page :is(.segsw, .evo-range, .rs-seg, .wtabs, .wmodes, .ms-ranges) {
+  border-radius: 999px;
+}
+#page :is(.segsw-i, .langsw-i, .rs-seg-i, .wtab, .wmode, .evo-modes > .tab, .ms-ranges > .tab) {
+  border-radius: 999px;
+}
+#page :is(.rs-seg, .wmodes, .ms-ranges) {
+  padding: 3px;
+  background: var(--evo-seg-track);
+  border: 1px solid var(--evo-border);
+}
+
+/* ── GlassBadge: Floating Frosted Mode Chip over Map Photography ── */
+#page .mchip {
+  border-radius: 999px;
+  background: rgb(12 18 28 / 38%);
+  -webkit-backdrop-filter: blur(8px) saturate(165%);
+  backdrop-filter: blur(8px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 38%),
+    inset 0 0 0 0.75px rgb(255 255 255 / 18%),
+    0 4px 12px rgb(0 0 0 / 28%);
+}
+
+/* ── GlassSwitch (.ss-sw) ── */
+#page .ss-sw[data-glass-switch] {
+  width: 52px;
+  height: 28px;
+  overflow: visible;
+  touch-action: pan-y;
+}
+#page .ss-sw[data-glass-switch][data-glass-ready] {
+  background: transparent !important;
+}
+#page .ss-sw[data-glass-switch][data-glass-ready] .ss-sw-k {
+  opacity: 0;
+}
+.lg-switch-canvas {
+  position: absolute;
+  z-index: 2;
+  max-width: none;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+/* ── GlassCheckbox (.panel-box) ── */
+#page .panel-box[data-glass-checkbox] {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+#page .panel-box[data-glass-checkbox][data-glass-ready] {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: transparent !important;
+}
+#page .panel-box[data-glass-checkbox][data-glass-ready] > :not([data-lg-owned]) {
+  opacity: 0;
+}
+.lg-checkbox-canvas {
+  position: absolute;
+  z-index: 2;
+  max-width: none;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+/* ── GlassRangeLens (RP chart scrub loupe) ── */
+.lg-range-loupe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--lg-loupe-border);
+  border-radius: 999px;
+  background: var(--lg-loupe-bg);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  backdrop-filter: blur(12px) saturate(165%);
+  box-shadow:
+    0 6px 20px rgb(0 6 18 / 28%),
+    var(--lg-pane-rim);
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: center bottom;
+  white-space: nowrap;
+}
+.lg-range-val {
+  color: var(--evo-ink);
+  font: 650 0.8125rem/1.2 var(--evo-number);
+  font-variant-numeric: tabular-nums;
+}
+.lg-range-delta {
+  color: var(--evo-blue-ink);
+  font: 600 0.75rem/1.2 var(--evo-number);
+  font-variant-numeric: tabular-nums;
+}
+.lg-range-delta:empty {
+  display: none;
+}
+
+/* ── GlassInput & Droplet Clear Button ── */
+.lg-field {
+  position: relative;
+}
+.lg-field input[data-glass-input] {
+  padding-inline-end: 42px;
+}
+.lg-input-clear {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border: 1px solid var(--lg-pane-border);
+  border-radius: 50%;
+  background: var(--evo-raised);
+  color: var(--evo-secondary);
+  opacity: 0;
+  scale: 0.45;
+  pointer-events: none;
+  transition: opacity 180ms ease, scale 280ms var(--lg-spring-ease);
+}
+.lg-input-clear svg {
+  width: 15px;
+  height: 15px;
+}
+.lg-input-clear[data-open="true"] {
+  opacity: 1;
+  scale: 1;
+  pointer-events: auto;
+}
+.lg-input-clear:active {
+  scale: 0.88;
+}
+
+/* Frosted glass input focus rim & native select polish */
+#page input[data-glass-input],
+.evo-sync-form input[data-glass-input] {
+  background: color-mix(in srgb, var(--evo-card) 82%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+#page .prosearch-x {
+  border-radius: 999px;
+  padding-inline: 12px;
+  background: var(--evo-raised);
+  border: 1px solid var(--evo-border);
+}
+
+/* ── GlassDialog, Action Sheets, Dropdown & Toast (Frosted Glass + Damped Spring) ── */
+#modal {
+  border-radius: 28px;
+  border: 1px solid var(--lg-pane-border);
+  background: var(--lg-pane-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+  box-shadow:
+    0 18px 48px rgb(0 6 18 / 42%),
+    var(--lg-pane-rim);
+}
+#modal:not([data-sheet]) footer button {
+  border-radius: 999px;
+  padding-inline: 18px;
+  font-weight: 600;
+}
+#modal:not([data-sheet]) footer button:last-child {
+  background: var(--evo-blue-fill);
+  border-color: var(--evo-blue-fill);
+  color: #ffffff;
+}
+
+#modal[data-sheet],
+#page .ss-sheet,
+#page .nx-sheet {
+  border: 1px solid var(--lg-pane-border);
+  background: var(--lg-pane-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+  box-shadow:
+    0 -8px 40px rgb(0 6 18 / 36%),
+    var(--lg-pane-rim);
+}
+
+#page .prolist {
+  border-radius: 22px;
+  border: 1px solid var(--lg-pane-border);
+  background: var(--lg-pane-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+  box-shadow:
+    0 16px 40px rgb(0 6 18 / 38%),
+    var(--lg-pane-rim);
+}
+
+/* GlassToaster (#message) */
+#message[data-glass-toast] {
+  border: 1px solid var(--lg-pane-border);
+  border-radius: 999px;
+  background: var(--lg-toast-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow:
+    0 10px 30px rgb(0 6 18 / 30%),
+    var(--lg-pane-rim);
+  transform: translate3d(-50%, var(--lg-toast-y, 0px), 0);
+  transition: transform 240ms var(--lg-spring-ease), opacity 180ms ease;
+  touch-action: none;
+  user-select: none;
+}
+
+/* ── Choice Item Touch-Origin Glow (GLOW.select surface response) ── */
+:is(#modal[data-sheet] footer button, .proitem, .ss-tpick, .nx-player-tap, .me-group .me-row[role="button"], .evo-list .evo-row, .gcard, .qopt-t, .plats > .plat) {
+  position: relative;
+  overflow: hidden;
+}
+:is(#modal[data-sheet] footer button, .proitem, .ss-tpick, .nx-player-tap, .me-group .me-row[role="button"], .evo-list .evo-row, .gcard, .qopt-t, .plats > .plat)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle 110px at var(--lg-px, 50%) var(--lg-py, 50%), var(--lg-choice-glow), transparent 72%);
+  transition: opacity 280ms ease-out;
+}
+#page .plats > .plat.plat-on {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 24%),
+    0 4px 14px -6px rgb(0 8 24 / 36%);
+}
+[data-glass-lit]::before {
+  opacity: 1 !important;
+  transition-duration: 70ms !important;
+}
+
+/* ── Motion-Safe Damped Spring Transitions (linear() with cubic-bezier fallback) ── */
+@media (prefers-reduced-motion: no-preference) {
+  .lg-input-clear {
+    transition-timing-function: ease, var(--lg-spring-ease);
+    transition-timing-function: ease, var(--lg-spring-enter);
+  }
+
+  #modal:not([data-sheet]) {
+    transform: scale(0.92);
+    transition:
+      opacity 150ms cubic-bezier(.23, 1, .32, 1),
+      transform 150ms cubic-bezier(.23, 1, .32, 1),
+      overlay 150ms allow-discrete,
+      display 150ms allow-discrete;
+  }
+  #modal:not([data-sheet])[open] {
+    transform: scale(1);
+    transition-duration: 200ms, 560ms, 200ms, 200ms;
+    transition-timing-function: ease-out, var(--lg-spring-ease), ease, ease;
+    transition-timing-function: ease-out, var(--lg-spring-enter), ease, ease;
+  }
+  @starting-style {
+    #modal:not([data-sheet])[open] {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+  }
+
+  #modal[data-sheet][open] {
+    transition-duration: 200ms, 460ms, 200ms, 200ms;
+    transition-timing-function: ease-out, var(--lg-spring-ease), ease, ease;
+    transition-timing-function: ease-out, var(--lg-spring-enter), ease, ease;
+  }
+
+  #page .prolist {
+    transform-origin: top center;
+    animation: lg-popup-in 360ms var(--lg-spring-ease) both;
+    animation-timing-function: var(--lg-spring-enter);
+  }
+  #page .prolist-above {
+    transform-origin: bottom center;
+  }
+  #page .prolist .proitem {
+    animation: lg-select-item-in 240ms cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(var(--lg-i, 0) * 18ms);
+  }
+
+  #message[data-glass-toast]:not([hidden]) {
+    animation: lg-toast-in 420ms var(--lg-spring-ease) both;
+    animation-timing-function: var(--lg-spring-enter);
+  }
+
+  #page :is(.sched, .nx-fmt-row) {
+    transform-origin: top center;
+    animation: lg-accordion-in 340ms var(--lg-spring-ease) both;
+    animation-timing-function: var(--lg-spring-enter);
+  }
+}
+
+@keyframes lg-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.93);
+    filter: blur(3px);
+  }
+}
+
+@keyframes lg-select-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+    filter: blur(2px);
+  }
+}
+
+@keyframes lg-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 14px, 0) scale(0.92);
+  }
+}
+
+@keyframes lg-accordion-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+    filter: blur(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-input-clear {
+    transition: opacity 100ms ease;
+    scale: 1;
+  }
+  .lg-input-clear[data-open="false"] {
+    opacity: 0;
+  }
+  [data-glass-lit]::before,
+  [data-glass-host][data-glass-ready]::after {
+    opacity: 0 !important;
+  }
+}
+
+/* ── Typography & Me-Page Layout Polish ── */
+#page :is(.cd, .evo-rank-rp, .evo-mini-v, .evo-stat-v, .evo-chart-score, .evo-chart-delta, .sched-t, .hcard-big, .hcard-p2) {
+  font-variant-numeric: tabular-nums;
+}
+
+.paiquan-link-actions > .paiquan-link-button {
+  flex: 1 1 0;
+  min-width: 120px;
+}
+
+.evo-sync {
+  min-height: 128px;
+}
+
+#modal[data-sheet] .sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  opacity: 0.45;
+}
+#modal[data-sheet] footer {
+  gap: 6px;
+}
+#modal[data-sheet] footer button:last-child {
+  margin-top: 6px;
+}

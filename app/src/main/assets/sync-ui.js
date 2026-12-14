@@ -157,10 +157,15 @@
         const result = await call(action, { email: email.value, code: action === "login" ? code.value : "" });
         if (!result.ok) {
           feedback(Object.hasOwn(copy, result.error) ? result.error : "unavailable");
+          if (result.error === "bad_email") window.evoGlass?.shake(email.parentElement);
+          else if (result.error === "bad_code" || result.error === "expired" || result.error === "no_code") {
+            window.evoGlass?.shake(code.parentElement);
+          }
           return;
         }
         if (action === "code") {
           feedback("sent");
+          window.evoGlass?.pulse(sendButton);
           code.focus();
         } else {
           code.value = "";
@@ -183,13 +188,18 @@
     form.className = "evo-sync-form";
     const formActions = document.createElement("div");
     formActions.className = "paiquan-link-actions";
-    formActions.append(button(copy.send, () => operate("code")), button(copy.login, null, "submit"));
+    const sendButton = button(copy.send, () => operate("code"));
+    const loginButton = button(copy.login, null, "submit");
+    loginButton.classList.add("paiquan-link-primary");
+    formActions.append(sendButton, loginButton);
     form.append(formActions);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       operate("login");
     });
-    actions.append(button(copy.sync, sync), button(copy.logout, () => operate("logout")));
+    const syncButton = button(copy.sync, () => sync().then(() => { if (status === "done") window.evoGlass?.pulse(syncButton); }));
+    syncButton.classList.add("paiquan-link-primary");
+    actions.append(syncButton, button(copy.logout, () => operate("logout")));
     card.append(title, description, form, actions, output);
     panel.append(card);
     renderStatus = () => {
@@ -202,6 +212,7 @@
       form.hidden = user === undefined || !!user;
       actions.hidden = !user;
       renderStatus();
+      window.evoGlass?.sync(document.querySelector("#page"), null, null, null, null);
     };
     refreshPanel();
   };

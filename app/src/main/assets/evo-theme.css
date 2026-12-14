@@ -48,6 +48,10 @@
   --evo-selected: rgb(144 199 238 / 14%);
   --evo-seg-track: #101622;
   --evo-seg-thumb: #243246;
+  --evo-safe-top: env(safe-area-inset-top, 0px);
+  --evo-safe-right: env(safe-area-inset-right, 0px);
+  --evo-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --evo-safe-left: env(safe-area-inset-left, 0px);
 }
 
 :root[data-theme="light"] {
@@ -129,10 +133,10 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   font-size: var(--fs-body);
   line-height: var(--evo-body-leading);
 }
-#page { display: flow-root; min-height: 100dvh; padding-bottom: 16px; }
-#page.with-tabs { padding-bottom: calc(var(--evo-tab-height) + 24px + env(safe-area-inset-bottom, 0px)); }
+#page { display: flow-root; min-height: 100dvh; padding-top: var(--evo-safe-top); padding-bottom: calc(16px + var(--evo-safe-bottom)); }
+#page.with-tabs { padding-bottom: calc(var(--evo-tab-height) + 24px + var(--evo-safe-bottom)); }
 #page .wrap {
-  padding-inline: var(--evo-gutter);
+  padding-inline: max(var(--evo-gutter), var(--evo-safe-left)) max(var(--evo-gutter), var(--evo-safe-right));
   width: 100%;
   box-sizing: border-box;
   padding-top: 8px;
@@ -235,7 +239,7 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   max-height: min(86dvh, 680px);
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 10px 16px max(14px, env(safe-area-inset-bottom, 0px));
+  padding: 10px max(16px, var(--evo-safe-right)) max(14px, calc(var(--evo-safe-bottom) + 10px)) max(16px, var(--evo-safe-left));
   border-radius: var(--evo-feature-radius) var(--evo-feature-radius) 0 0;
 }
 #page :is(.nx-sheet-x, .ss-sheet-x, .ss-cta, .ss-btn2) {
@@ -304,8 +308,8 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
 #back {
   --evo-icon-size: var(--evo-icon-action);
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 6px);
-  inset-inline-start: var(--evo-gutter);
+  top: calc(var(--evo-safe-top) + 6px);
+  inset-inline-start: max(var(--evo-gutter), var(--evo-safe-left));
   z-index: 9;
   display: grid;
   place-items: center;
@@ -318,7 +322,7 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   color: var(--evo-ink);
   box-shadow: var(--evo-shadow);
 }
-#back:not([hidden]) + #page { padding-top: calc(env(safe-area-inset-top, 0px) + var(--evo-icon-target) + 10px); }
+#back:not([hidden]) + #page { padding-top: calc(var(--evo-safe-top) + var(--evo-icon-target) + 10px); }
 
 #tabs {
   view-transition-name: evo-tabs;
@@ -327,7 +331,7 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
   --tab-sy: 1;
   position: fixed;
   z-index: 10;
-  inset: auto max(12px, calc((100% - 510px) / 2)) calc(8px + env(safe-area-inset-bottom, 0px));
+  inset: auto max(12px, var(--evo-safe-left), var(--evo-safe-right), calc((100% - 510px) / 2)) calc(8px + var(--evo-safe-bottom));
   display: flex;
   justify-content: center;
   height: var(--evo-tab-height);
@@ -374,12 +378,6 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
 :root[data-theme="light"] #tabs::before {
   box-shadow: 0 1px 5px rgb(30 51 78 / 16%), inset 0 0 0 1px rgb(54 102 154 / 10%);
 }
-/* shortcut: Chromium-only SVG backdrop-filter refraction, falls back to standard frosted blur on other engines */
-@supports (backdrop-filter: url("#lg-lens")) {
-  #tabs::before {
-    backdrop-filter: url("#lg-lens") blur(1.5px) saturate(155%) contrast(1.04);
-  }
-}
 #tabs[data-pressed]::before {
   --tab-sx: 1.12;
   --tab-sy: 1.07;
@@ -424,7 +422,7 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
 #message {
   position: fixed;
   z-index: 12;
-  bottom: calc(var(--evo-tab-height) + 22px);
+  bottom: calc(var(--evo-tab-height) + 22px + var(--evo-safe-bottom));
   left: 50%;
   transform: translateX(-50%);
   max-width: 85vw;
@@ -474,7 +472,7 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
 #page .ss-sheet {
   max-width: 540px;
   max-height: min(86dvh, 680px);
-  padding: 10px 16px max(14px, env(safe-area-inset-bottom));
+  padding: 10px max(16px, var(--evo-safe-right)) max(14px, calc(var(--evo-safe-bottom) + 10px)) max(16px, var(--evo-safe-left));
   border-radius: 24px 24px 0 0;
   background: var(--evo-card);
 }
@@ -492,9 +490,9 @@ input, select, button { font-family: inherit; letter-spacing: inherit; }
 #modal p { margin: 0 0 16px; color: var(--evo-secondary); }
 #modal footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 #modal[data-sheet] {
-  margin: auto auto calc(10px + env(safe-area-inset-bottom, 0px));
-  width: min(calc(100% - 24px), 440px);
-  max-height: calc(100dvh - 40px);
+  margin: auto auto calc(10px + var(--evo-safe-bottom));
+  width: min(calc(100% - 24px - var(--evo-safe-left) - var(--evo-safe-right)), 440px);
+  max-height: calc(100dvh - 40px - var(--evo-safe-top) - var(--evo-safe-bottom));
   overflow: auto;
   overscroll-behavior: contain;
   padding: 8px 14px 12px;
@@ -840,11 +838,11 @@ select { max-width: 100%; }
 :root[data-navigation="back"] { --route-offset: -14px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is([data-motion-press], #back, .paiquan-link-button, #modal button, .evo-account-select) {
+  :is([data-motion-press], #back, .paiquan-link-button, #modal button, .evo-account-select):not([data-glass-ready]) {
     transition: scale var(--motion-state) var(--motion-settle), background-color var(--motion-state),
       color var(--motion-state), border-color var(--motion-state), opacity var(--motion-press);
   }
-  :is([data-motion-press], #back, .paiquan-link-button, #modal button, .evo-account-select):active:not(:disabled, [aria-disabled="true"], :has([data-motion-press]:active)) {
+  :is([data-motion-press], #back, .paiquan-link-button, #modal button, .evo-account-select):active:not(:disabled, [aria-disabled="true"], [data-glass-ready], :has([data-motion-press]:active)) {
     scale: .985;
     opacity: .84;
     transition-duration: var(--motion-press);
@@ -988,7 +986,7 @@ select { max-width: 100%; }
 #page .wrap.game-screen {
   display: flex; flex-direction: column; box-sizing: border-box;
   height: 100dvh; min-height: 0; max-width: none;
-  padding: 6px var(--evo-gutter) max(8px, env(safe-area-inset-bottom));
+  padding: calc(var(--evo-safe-top) + 6px) max(var(--evo-gutter), var(--evo-safe-right)) max(8px, var(--evo-safe-bottom)) max(var(--evo-gutter), var(--evo-safe-left));
   gap: 6px;
 }
 #page .game-screen > :not(.game-stage) { flex: none; margin-block: 0; }
