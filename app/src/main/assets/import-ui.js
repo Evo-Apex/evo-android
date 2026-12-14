@@ -4,7 +4,7 @@
   const words = () => window.paiquanRequire("utils/i18n.js").getLang() === "en" ? {
     page: "Me", title: "Match records", action: "Import CSV", scan: "Scan to import",
     help: "Open Settings → Send to phone in Evo on your computer.",
-    receiving: "Receiving records from Evo…",
+    receiving: "Receiving records from Evo…", pairing: "Pairing with your computer…", paired: "Computer paired. Records sync automatically while both devices are on the same network.",
     code: "Scan the transfer code in Evo on your computer.",
     expired: "Generate a new QR code in Evo and scan it again.",
     network: "Could not reach Evo. Check that both devices are on the same network and generate a new code.",
@@ -20,7 +20,7 @@
   } : {
     page: "我的", title: "战绩记录", action: "导入 CSV", scan: "扫码导入",
     help: "在电脑版 Evo 打开「设置 → 传到手机」。",
-    receiving: "正在从电脑接收战绩…",
+    receiving: "正在从电脑接收战绩…", pairing: "正在与电脑配对…", paired: "配对成功。手机和电脑在同一局域网时会自动同步战绩。",
     code: "请扫描电脑版 Evo 的战绩传输二维码。",
     expired: "请在电脑上重新生成二维码，再扫一次。",
     network: "连不上电脑。请确认两台设备连到同一个路由器，再重新生成二维码。",
@@ -71,6 +71,17 @@
       window.wx.showLoading({ title: words().receiving });
       return;
     }
+    if (status === "pairing") {
+      busy = true;
+      updateStatus?.(words().pairing);
+      return;
+    }
+    if (status === "paired") {
+      busy = false;
+      updateStatus?.(words().paired);
+      window.wx.showToast({ title: words().paired });
+      return;
+    }
     try {
       if (status === "cancel") return;
       if (status !== "ready") throw new Error(status);
@@ -93,6 +104,18 @@
       window.wx.showToast({ title: message });
     } finally {
       busy = false;
+    }
+  };
+
+  window.onEvoLanSync = async (device, message) => {
+    try {
+      const update = JSON.parse(message);
+      await window.evoRecords.applyLanSync(device, update);
+      window.PaiquanAndroid?.lanSyncApplied(device, update.epoch, update.cursor);
+      window.refreshEvoRecords?.();
+      window.refreshEvoProfile?.();
+    } catch (_) {
+      updateStatus?.(words().failed);
     }
   };
 

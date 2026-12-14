@@ -55,10 +55,11 @@
         const matches = new Map(manual.map((row) => [row._id, row]));
         const matchKey = (row) => JSON.stringify([row.started_at, row.ended_at, row.player_name]);
         const cloudKeys = new Map();
+        const localKeys = new Map([...matches].map(([id, row]) => [matchKey(row), id]));
         for (const row of synced) {
-          const manualId = JSON.stringify([row.match_id, row.started_at, row.ended_at, row.player_name]);
           const key = matchKey(row);
-          if (matches.has(manualId)) matches.delete(manualId);
+          const localId = localKeys.get(key);
+          if (localId !== undefined) matches.delete(localId);
           cloudKeys.set(key, row);
         }
         for (const row of cloudKeys.values()) matches.set(row._id, row);
@@ -131,6 +132,40 @@
       transaction.objectStore("cloudMatches").clear();
       transaction.objectStore("cloudCursors").clear();
     });
+  }
+
+  async function applyLanSync(device, update) {
+    if (typeof device !== "string" || !/^[0-9a-f]{32}$/.test(device) ||
+        !Array.isArray(update.changes)) throw new Error("bad_response");
+    const parser = window.paiquanRequire("evo/utils/csv-import.js");
+    const config = await rankConfig();
+    const rows = update.changes.map(({ id, record }) => {
+      if (!Number.isSafeInteger(id) || id < 1 || (record !== null && record?.match_id !== id)) {
+        throw new Error("bad_response");
+      }
+      return record === null ? null : {
+        ...parser.fromSync(record, config), _id: "lan:" + device + ":" + id,
+      };
+    });
+    const db = await open();
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction("matches", "readwrite");
+      const store = transaction.objectStore("matches");
+      const keys = store.getAllKeys();
+      transaction.oncomplete = resolve;
+      transaction.onabort = () => reject(transaction.error);
+      if (update.reset) {
+        keys.onsuccess = () => keys.result
+          .filter(key => typeof key === "string" && key.startsWith("lan:" + device + ":"))
+          .forEach(key => store.delete(key));
+      }
+      update.changes.forEach(({ id, record }, index) => {
+        const key = "lan:" + device + ":" + id;
+        if (record === null) store.delete(key);
+        else store.put(rows[index]);
+      });
+    });
+    storedRows = null;
   }
 
   async function save(imported) {
@@ -221,5 +256,6 @@
     return { ...saved, skipped };
   }
 
-  window.evoRecords = { rows, query, importFile, useCloudAccount, cloudCursor, updateCloud, clearCloud };
+  window.evoRecords = { rows, query, importFile, useCloudAccount, cloudCursor, updateCloud,
+    applyLanSync, clearCloud };
 })();
