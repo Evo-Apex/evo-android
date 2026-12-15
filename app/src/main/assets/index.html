@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self';">
 <link id="evo-styles" rel="stylesheet" href="/evo-theme.css">
+<link rel="stylesheet" href="/liquid-glass.css">
 <link rel="icon" href="data:,">
 <title>EVO</title>
 </head>
@@ -14,7 +15,6 @@
   <svg class="evo-icon" aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-left"/></svg>
 </button>
 <main id="page"></main>
-<svg aria-hidden="true" width="0" height="0" style="position:fixed;pointer-events:none"><filter id="lg-lens" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.025" numOctaves="1" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <nav id="tabs" aria-label="导航"></nav>
 <div id="message" role="status" hidden></div>
 <dialog id="modal"></dialog>
@@ -23,6 +23,8 @@
 <script src="/import-ui.js"></script>
 <script src="/sync-ui.js"></script>
 <script src="/data.js"></script>
+<script src="/liquid-glass-engine.js"></script>
+<script src="/liquid-glass-controls.js"></script>
 <script src="/runtime.js"></script>
 </body>
 </html>

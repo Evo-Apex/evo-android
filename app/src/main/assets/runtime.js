@@ -11,6 +11,7 @@
   const tabPages = new Map();
   const media = matchMedia("(prefers-color-scheme: dark)");
   const stack = [];
+  const tabButtons = [];
   const callbacks = new WeakMap();
   const svgNamespace = "http://www.w3.org/2000/svg";
 
@@ -34,6 +35,22 @@
   let app;
   let queued = false;
   let toastTimer;
+  let safeArea = { top: 0, right: 0, bottom: 0, left: 0 };
+
+  function applySafeArea(top, right, bottom, left) {
+    const clean = (value) => (Number.isFinite(+value) && +value > 0 ? Math.round(+value * 100) / 100 : 0);
+    safeArea = { top: clean(top), right: clean(right), bottom: clean(bottom), left: clean(left) };
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty("--evo-safe-top", `${safeArea.top}px`);
+    rootStyle.setProperty("--evo-safe-right", `${safeArea.right}px`);
+    rootStyle.setProperty("--evo-safe-bottom", `${safeArea.bottom}px`);
+    rootStyle.setProperty("--evo-safe-left", `${safeArea.left}px`);
+  }
+  window.onEvoSafeArea = applySafeArea;
+  if (window.PaiquanAndroid?.getSafeAreaInsets) {
+    const parts = String(window.PaiquanAndroid.getSafeAreaInsets()).split(",");
+    if (parts.length === 4) applySafeArea(parts[0], parts[1], parts[2], parts[3]);
+  }
 
   function load(file) {
     if (modules[file]) return modules[file].exports;
@@ -169,6 +186,16 @@
       return;
     }
     document.documentElement.dataset.navigation = direction;
+    if (direction === "tab") {
+      commit();
+      queued = false;
+      render();
+      pageRoot.animate(
+        [{ opacity: 0.78, transform: "translateY(3px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { duration: 150, easing: "cubic-bezier(.22, 1, .36, 1)" },
+      );
+      return;
+    }
     if (document.startViewTransition) {
       document.startViewTransition(() => {
         commit();
@@ -297,7 +324,7 @@
     const sub = config.screens[owner.route].config.usingComponents?.[tag];
     if (sub) return [component(sub, parsed, owner, key)];
 
-    const tagName = { view: "div", text: "span", image: "img", "scroll-view": "div", picker: "select" }[tag] || tag;
+    const tagName = { view: "div", text: "span", image: "img", "scroll-view": "div", picker: "button" }[tag] || tag;
     const node = document.createElement(tagName);
     node.wxKey = key;
     const data = {};
@@ -316,6 +343,7 @@
         node.setAttribute(name, raw);
       }
       if (name === "hidden" || name === "disabled") node.toggleAttribute(name, Boolean(raw));
+      if (name === "user-select" && raw && raw !== "false") node.setAttribute("data-user-select", "");
     }
     if (tag === "image") {
       if (parsed.src) node.src = asset(parsed.src, owner.route);
@@ -332,13 +360,26 @@
       node.value = parsed.value ?? "";
     }
     if (tag === "picker") {
-      for (const [index, option] of (Array.isArray(parsed.range) ? parsed.range : []).entries()) {
-        const choice = new Option(parsed["range-key"] ? option[parsed["range-key"]] : option, index);
-        choice.wxKey = key + ".option." + index;
-        node.append(choice);
+      node.type = "button";
+      node.classList.add("lg-picker");
+      const items = (Array.isArray(parsed.range) ? parsed.range : []).map((option) =>
+        String(parsed["range-key"] ? option[parsed["range-key"]] : option)
+      );
+      const idx = Math.max(0, Math.min(Number(parsed.value ?? 0) || 0, Math.max(items.length - 1, 0)));
+      const label = document.createElement("span");
+      label.wxKey = key + ".label";
+      label.className = "lg-picker-label";
+      label.textContent = items[idx] || "";
+      node.append(label);
+      if (!node.classList.contains("evo-account-select")) {
+        const caret = icon("chevron-down", "lg-picker-caret");
+        caret.wxKey = key + ".caret";
+        node.append(caret);
       }
-      node.value = parsed.value ?? 0;
-      if (!parsed["aria-label"]) node.setAttribute("aria-label", node.selectedOptions[0]?.text || "");
+      node.value = String(idx);
+      if (!parsed["aria-label"]) node.setAttribute("aria-label", items[idx] || "");
+      node.setAttribute("aria-haspopup", "listbox");
+      handlers.picker = { items, index: idx, title: parsed["aria-label"] || items[idx] || "" };
     } else if (tag !== "canvas") {
       node.append(...children(kids, scope, owner, key));
     }
@@ -439,13 +480,23 @@
       if (target.nodeValue !== next.nodeValue) target.nodeValue = next.nodeValue;
       return;
     }
+    const glassManaged = target.hasAttribute("data-glass-host") || target.hasAttribute("data-glass-lens-host") ||
+      target.hasAttribute("data-glass-switch") || target.hasAttribute("data-glass-checkbox") || target.hasAttribute("data-glass-input");
+    const savedTranslate = glassManaged ? target.style.translate : "";
+    const savedScale = glassManaged ? target.style.scale : "";
     for (const attr of [...target.attributes]) {
       if (target.tagName === "CANVAS" && ["width", "height", "style"].includes(attr.name)) continue;
       if (target.tagName === "DIALOG" && attr.name === "open") continue;
+      if (attr.name.startsWith("data-glass-") || attr.name.startsWith("data-lg-")) continue;
+      if (glassManaged && attr.name === "style") continue;
       if (!next.hasAttribute(attr.name)) target.removeAttribute(attr.name);
     }
     for (const attr of next.attributes) {
       if (target.getAttribute(attr.name) !== attr.value) target.setAttribute(attr.name, attr.value);
+    }
+    if (glassManaged) {
+      if (savedTranslate) target.style.translate = savedTranslate;
+      if (savedScale) target.style.scale = savedScale;
     }
     callbacks.set(target, callbacks.get(next));
     if (next.wxComponent) next.wxComponent.element = target;
@@ -473,11 +524,14 @@
   }
 
   function reconcile(parent, expected) {
+    const isOwned = (node) => node.nodeType === Node.ELEMENT_NODE && node.hasAttribute("data-lg-owned");
     const existing = new Map([...parent.childNodes]
-      .filter((node) => node.id !== "paiquan-link")
+      .filter((node) => node.id !== "paiquan-link" && !isOwned(node))
       .map((node) => [node.wxKey, node]));
     let position = parent.firstChild;
+    while (position && isOwned(position)) position = position.nextSibling;
     for (const next of expected) {
+      while (position && isOwned(position)) position = position.nextSibling;
       const previous = existing.get(next.wxKey);
       const matches = previous?.nodeName === next.nodeName;
       const node = matches ? previous : next;
@@ -554,7 +608,7 @@
     if (owner.data.proExpand) positionPlayerList();
     tabbar.setAttribute("aria-label", english ? "Navigation" : "导航");
     for (const [index, definition] of config.tabs.entries()) {
-      const button = tabbar.children[index];
+      const button = tabButtons[index];
       const selected = definition.pagePath === owner.route;
       button.lastChild.textContent = definition.text;
       if (selected) {
@@ -562,7 +616,7 @@
         const prev = Number(tabbar.dataset.i ?? index);
         tabbar.dataset.i = index;
         tabbar.style.setProperty("--tab-i", index);
-        if (prev !== index) {
+        if (prev !== index && !tabbar.hasAttribute("data-glass-lens-host")) {
           const hop = Math.min(Math.abs(index - prev), 3);
           tabbar.style.setProperty("--tab-sx", (1 + hop * 0.13).toFixed(2));
           tabbar.style.setProperty("--tab-sy", (1 - hop * 0.04).toFixed(2));
@@ -576,12 +630,41 @@
         button.removeAttribute("aria-current");
       }
     }
+    window.evoGlass?.sync(pageRoot, tabbar, modal, backButton, message);
   }
 
   function dispatch(event, type) {
     for (let node = event.target; node && node !== pageRoot; node = node.parentElement) {
       const route = callbacks.get(node);
       const handler = route?.handlers[type];
+      if (type === "tap" && route?.handlers.picker) {
+        const { items, index, title } = route.handlers.picker;
+        if (items.length && !node.disabled) {
+          choose(
+            title,
+            "",
+            items,
+            (tapIndex) => {
+              node.value = String(tapIndex);
+              const change = route.handlers.change;
+              if (change) {
+                route.owner[change.method]?.({
+                  type: "change",
+                  currentTarget: { dataset: route.data, id: node.id },
+                  target: { dataset: route.data, id: node.id },
+                  detail: { value: String(tapIndex) },
+                  touches: [],
+                  changedTouches: [],
+                });
+              }
+            },
+            null,
+            true,
+            index,
+          );
+        }
+        return;
+      }
       if (type === "tap" && route?.handlers.share) {
         share(route.owner, route.data);
       }
@@ -614,6 +697,7 @@
   function toast(options) {
     message.textContent = options.title || "";
     message.hidden = false;
+    window.evoGlass?.sync(null, null, null, null, message);
     clearTimeout(toastTimer);
     if (options.duration !== 0) toastTimer = setTimeout(() => { message.hidden = true; }, options.duration || 1800);
   }
@@ -651,12 +735,16 @@
     handle.setAttribute("aria-hidden", "true");
     modal.replaceChildren(...(sheet ? [handle] : []), heading, ...(text ? [body] : []), buttons);
     modal.showModal();
+    window.evoGlass?.sync(null, null, modal, null, null);
   }
 
   function windowInfo() {
+    const top = safeArea.top, left = safeArea.left;
+    const right = Math.max(left, innerWidth - safeArea.right);
+    const bottom = Math.max(top, innerHeight - safeArea.bottom);
     return { statusBarHeight: 0, windowWidth: innerWidth, windowHeight: innerHeight,
       screenWidth: screen.width, screenHeight: screen.height, pixelRatio: devicePixelRatio,
-      safeArea: { top: 0, left: 0, right: innerWidth, bottom: innerHeight, width: innerWidth, height: innerHeight } };
+      safeArea: { top, left, right, bottom, width: right - left, height: bottom - top } };
   }
 
   window.getApp = () => app;
@@ -672,8 +760,8 @@
     if (!list) return;
     const anchor = list.parentElement.getBoundingClientRect();
     const viewport = window.visualViewport;
-    const top = viewport?.offsetTop || 0;
-    const bottom = Math.min(top + (viewport?.height || innerHeight), tabbar.getBoundingClientRect().top);
+    const top = Math.max(viewport?.offsetTop || 0, safeArea.top);
+    const bottom = Math.min((viewport?.offsetTop || 0) + (viewport?.height || innerHeight), tabbar.getBoundingClientRect().top);
     const above = anchor.top - top - 12;
     const below = bottom - anchor.bottom - 12;
     const up = below < 200 && above > below;
@@ -791,6 +879,7 @@
     const label = document.createElement("span");
     button.append(glyph, label);
     button.onclick = () => navigate("/" + tab.pagePath, true);
+    tabButtons.push(button);
     tabbar.append(button);
   }
   const clearPress = () => tabbar.removeAttribute("data-pressed");

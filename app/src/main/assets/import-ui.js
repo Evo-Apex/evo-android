@@ -79,6 +79,7 @@
     if (status === "paired") {
       busy = false;
       updateStatus?.(words().paired);
+      window.evoGlass?.pulse("#paiquan-link .paiquan-link-primary");
       window.wx.showToast({ title: words().paired });
       return;
     }
