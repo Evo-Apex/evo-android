@@ -4,6 +4,17 @@
   let cloudAccount = null;
   let ranks;
 
+  function legacyAccountKey(name) {
+    let key = String(name || "").replace(/\s+/g, "");
+    key = key.replace(/^[\[【［(（][^\]】］)）]{1,6}[\]】］)）]/, "") || key;
+    return key.replace(/[1I]/g, "l");
+  }
+
+  function normalizeLegacyRow(row) {
+    if (!row || row.account_key || !row.player_name) return row;
+    return { ...row, player_key: "name:" + legacyAccountKey(row.player_name), account_name: row.account_name || row.player_name };
+  }
+
   function rankConfig() {
     if (!ranks) {
       ranks = fetch("/evo-ranks.json").then(response => {
@@ -52,7 +63,7 @@
         return Promise.all([manual, synced]);
       }).then(([manual, synced]) => {
         if (account !== cloudAccount) return rows();
-        const matches = new Map(manual.map((row) => [row._id, row]));
+        const matches = new Map(manual.map((row) => [row._id, normalizeLegacyRow(row)]));
         const matchKey = (row) => JSON.stringify([row.started_at, row.ended_at, row.player_name]);
         const cloudKeys = new Map();
         const localKeys = new Map([...matches].map(([id, row]) => [matchKey(row), id]));
@@ -168,6 +179,25 @@
     storedRows = null;
   }
 
+  function accountGroups(all) {
+    const groups = new Map();
+    for (const row of all) {
+      if (!row.player_key) continue;
+      const key = String(row.player_key);
+      let group = groups.get(key);
+      if (!group) {
+        group = { name: row.account_name || row.player_name || key, keys: new Set([key]), last: "" };
+        groups.set(key, group);
+      }
+      const name = row.account_name || row.player_name;
+      if (name && (row.ended_at || "") >= group.last) {
+        group.name = name;
+        group.last = row.ended_at || "";
+      }
+    }
+    return [...groups.values()].map(({ name, keys }) => ({ name, keys }));
+  }
+
   async function save(imported) {
     const db = await open();
     return new Promise((resolve, reject) => {
@@ -193,8 +223,8 @@
   async function query(event) {
     const S = window.paiquanRequire("evo/utils/stats.js");
     const all = await rows();
-    const names = [...new Set(all.map((row) => row.player_key).filter(Boolean))];
-    const accounts = names.map((name) => ({ name, keys: new Set([name]) }));
+    const accounts = accountGroups(all);
+    const names = accounts.map((entry) => entry.name);
     const defaultOnly = event.action === "home" || event.action === "mystats";
     const view = S.accountView(accounts, all, defaultOnly && event.account === "all" ? null : event.account);
     const visible = S.onlyAccount(all, view.filter);

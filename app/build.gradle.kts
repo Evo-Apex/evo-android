@@ -14,8 +14,8 @@ android {
         applicationId = "cn.evotracker.android"
         minSdk = 28
         targetSdk = 36
-        versionCode = 28
-        versionName = "0.6.1"
+        versionCode = 29
+        versionName = "0.6.2"
     }
 
     compileOptions {

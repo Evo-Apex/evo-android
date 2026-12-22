@@ -88,8 +88,23 @@ final class PhoneLanSync {
         String cursor = state.isNull("cursor") ? "" : state.getString("epoch") + ":" + state.getLong("cursor");
         String base = "https://" + state.getString("host") + ":" + state.getInt("port");
         try {
-            return request(base + "/changes", state.getString("pin"), "Bearer " + state.getString("secret"),
+            JSONObject update = request(base + "/changes", state.getString("pin"), "Bearer " + state.getString("secret"),
                     state.getString("device"), null, cursor);
+            if (update.optBoolean("empty")) return update;
+            int schema = update.optInt("schema", 1);
+            int known = state.optInt("sync_schema", 0);
+            if (known != schema) {
+                boolean hasCursor = !state.isNull("cursor");
+                state.put("sync_schema", schema);
+                if (hasCursor) {
+                    state.put("cursor", JSONObject.NULL).remove("epoch");
+                    save(state);
+                    return request(base + "/changes", state.getString("pin"), "Bearer " + state.getString("secret"),
+                            state.getString("device"), null, "");
+                }
+                save(state);
+            }
+            return update;
         } catch (IOException error) {
             if (error.getMessage().equals("unpaired")) {
                 forget();

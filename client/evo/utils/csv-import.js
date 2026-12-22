@@ -5,6 +5,14 @@ const NUMBERS = [
 ]
 const TEXT = ['started_at', 'map', 'mode', 'legend', 'rp_source', 'rank_tier', 'rank_division', 'review_note']
 
+// 旧 CSV 没有桌面端的账号对照表。这里至少收拢空格、战队标签和 1/l/I 的 OCR 差异，
+// 新的局域网同步记录会用桌面端明确传来的 account_key 覆盖这个回退值。
+function legacyAccountKey(name) {
+  let key = String(name || '').replace(/\s+/g, '')
+  key = key.replace(/^[\[【［(（][^\]】］)）]{1,6}[\]】］)）]/, '') || key
+  return key.replace(/[1I]/g, 'l')
+}
+
 function* records(text) {
   let fields = []
   let field = ''
@@ -82,7 +90,9 @@ function parse(text, ranks) {
     }
     const playerName = get('player_name')
     const id = JSON.stringify([matchId, get('started_at'), ended, playerName])
-    const row = { _id: id, match_id: matchId, ended_at: ended, player_name: playerName, player_key: playerName }
+    const playerKey = playerName ? 'name:' + legacyAccountKey(playerName) : null
+    const row = { _id: id, match_id: matchId, ended_at: ended, player_name: playerName,
+      player_key: playerKey, account_key: null, account_name: playerName }
     for (const key of NUMBERS) row[key] = integer(get(key))
     for (const key of TEXT) row[key] = get(key)
     row.needs_review = get('needs_review') === '1'
@@ -96,7 +106,21 @@ function parse(text, ranks) {
 function fromSync(record, ranks) {
   const row = { ...record }
   for (const key of [...TEXT, 'ended_at', 'player_name']) row[key] = row[key]?.trim() || null
-  row.player_key = row.player_name
+  row.account_key = typeof record.account_key === 'string' && record.account_key ? record.account_key : null
+  row.account_name = typeof record.account_name === 'string' && record.account_name.trim()
+    ? record.account_name.trim() : row.player_name
+  row.player_key = row.account_key || (row.player_name ? 'name:' + legacyAccountKey(row.player_name) : null)
+  row.mates = Array.isArray(record.mates) ? record.mates.map((mate) => {
+    if (!mate || typeof mate !== 'object') return null
+    const result = {}
+    for (const key of ['slot', 'name', 'player_id', 'legend']) {
+      result[key] = typeof mate[key] === 'string' ? mate[key].trim() || null : null
+    }
+    for (const key of ['kills', 'assists', 'knockdowns', 'damage', 'survival_time', 'revives', 'respawns']) {
+      result[key] = Number.isSafeInteger(mate[key]) ? mate[key] : null
+    }
+    return result
+  }).filter(Boolean) : []
   row.needs_review = row.needs_review === 1
   row.rank_score = rankScore(row, ranks)
   return row
